@@ -15,14 +15,14 @@ interface ProofPreviewModalProps {
   example: ShippedProofExample | null;
   currency: Currency;
   onClose: () => void;
-  onOpenCustomModal: (example: ShippedProofExample) => void;
+  onUseInBrief: (example: ShippedProofExample) => void;
 }
 
 export function ProofPreviewModal({
   example,
   currency,
   onClose,
-  onOpenCustomModal,
+  onUseInBrief,
 }: ProofPreviewModalProps) {
   const [activeTab, setActiveTab] = useState<PreviewTabId>("preview");
   const [activeFlowStep, setActiveFlowStep] = useState(0);
@@ -45,14 +45,14 @@ export function ProofPreviewModal({
 
   const tabs: { id: PreviewTabId; label: string }[] = [
     { id: "preview", label: "Visual / Flow Preview" },
-    { id: "deliverables", label: "Deliverables & Scope" },
+    { id: "deliverables", label: "Deliverables & Stack" },
     { id: "timeline", label: "Turnaround Breakdown" },
   ];
 
   const directWhatsAppHref = example
     ? buildWhatsAppBriefUrl({
         currency,
-        plan: "sprint",
+        plan: example.planId,
         taskLabel: example.title,
         brief: `Looking for a sprint similar to "${example.title}" (${example.outputShipped})`,
       })
@@ -160,9 +160,29 @@ export function ProofPreviewModal({
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2 }}
+                    transition={{ duration: 0.18 }}
                     className="space-y-4 mb-6"
                   >
+                    {/* Before -> After Bottleneck Bar */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="rounded-xl border border-rose-400/25 bg-rose-500/10 p-3.5">
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-rose-200 block mb-1">
+                          Before (Bottleneck)
+                        </span>
+                        <p className="text-sm font-semibold text-white">
+                          {example.beforeMetric}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-emerald-400/35 bg-emerald-500/15 p-3.5">
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-200 block mb-1">
+                          After (Shipped in {example.turnaround})
+                        </span>
+                        <p className="text-sm font-semibold text-white">
+                          {example.afterMetric}
+                        </p>
+                      </div>
+                    </div>
+
                     <div className="rounded-2xl border border-cyan-400/30 bg-gradient-to-br from-[#121631] via-[#151238] to-[#0B0D1E] p-4 sm:p-5 space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
                         <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold text-emerald-300">
@@ -170,7 +190,7 @@ export function ProofPreviewModal({
                           {example.previewMock.badge}
                         </span>
                         <span className="font-mono text-[11px] text-slate-300">
-                          Sample Loom &amp; Staging Walkthrough
+                          Interactive Flow Stage
                         </span>
                       </div>
 
@@ -194,7 +214,6 @@ export function ProofPreviewModal({
                         ))}
                       </div>
 
-                      {/* Interactive Flow Nodes */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         {example.previewMock.flowSteps.map((step, idx) => {
                           const selected = activeFlowStep === idx;
@@ -217,40 +236,12 @@ export function ProofPreviewModal({
                           );
                         })}
                       </div>
-
-                      {/* Sample Staging / Loom Walkthrough Bar */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0B0D1E]/85 px-3.5 py-2.5 text-xs">
-                        <span className="font-mono text-slate-300">
-                          Walkthrough:{" "}
-                          <span className="text-white">
-                            Pre-recorded Loom + Vercel staging preview
-                          </span>
-                        </span>
-                        {example.walkthroughUrl !== "#" ? (
-                          <a
-                            href={example.walkthroughUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-mono font-semibold text-cyan-300 hover:text-cyan-200"
-                          >
-                            Watch Sample →
-                          </a>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab("timeline")}
-                            className="font-mono font-semibold text-amber-200 hover:text-amber-100"
-                          >
-                            View 48h Log →
-                          </button>
-                        )}
-                      </div>
                     </div>
 
                     <div className="rounded-2xl border border-white/15 bg-[#121631] p-4 space-y-2 text-xs sm:text-sm">
                       <p className="text-slate-200 leading-relaxed break-words">
                         <span className="text-amber-200 font-semibold">
-                          Problem Solved:{" "}
+                          Bottleneck Solved:{" "}
                         </span>
                         {example.problemSolved}
                       </p>
@@ -270,12 +261,12 @@ export function ProofPreviewModal({
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2 }}
+                    transition={{ duration: 0.18 }}
                     className="space-y-4 mb-6"
                   >
                     <div>
                       <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-2.5">
-                        Exact Sprint Deliverables ({example.turnaround})
+                        Exact Deliverables ({example.turnaround})
                       </p>
                       <ul className="space-y-2.5">
                         {example.scopeHighlights.map((item) => (
@@ -301,7 +292,7 @@ export function ProofPreviewModal({
 
                     <div>
                       <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-2">
-                        Tech Stack
+                        Architecture &amp; Stack
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
                         {example.stack.map((tech) => (
@@ -323,7 +314,7 @@ export function ProofPreviewModal({
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2 }}
+                    transition={{ duration: 0.18 }}
                     className="space-y-2.5 mb-6"
                   >
                     {example.timelineBreakdown.map((step) => (
@@ -350,25 +341,25 @@ export function ProofPreviewModal({
 
               {/* Footer Actions */}
               <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <button
+                  type="button"
+                  data-cursor="magnetic"
+                  onClick={() => onUseInBrief(example)}
+                  className="flex-1 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-200 via-violet-200 to-cyan-200 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_12px_30px_-6px_rgba(167,139,250,0.55)] hover:brightness-105 transition-all"
+                >
+                  <span>Use This in Brief →</span>
+                </button>
+
                 <a
                   href={directWhatsAppHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="magnetic"
-                  className="flex-1 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-200 via-violet-200 to-cyan-200 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_12px_30px_-6px_rgba(167,139,250,0.55)] hover:brightness-105 transition-all"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-5 py-3 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 transition-colors"
                 >
-                  <span>Start This Sprint via Chat →</span>
-                </a>
-
-                <button
-                  type="button"
-                  data-cursor="magnetic"
-                  onClick={() => onOpenCustomModal(example)}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-xs font-semibold text-slate-200 hover:bg-white/10 transition-colors"
-                >
-                  <span>Customize Brief</span>
+                  <span>Open WhatsApp</span>
                   <ArrowRightIcon className="w-3.5 h-3.5" />
-                </button>
+                </a>
               </div>
             </div>
           </motion.div>

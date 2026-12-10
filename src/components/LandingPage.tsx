@@ -218,15 +218,20 @@ export function LandingPage() {
     }
   };
 
-  const visibleCards =
-    activeFilter === "all"
-      ? SERVICE_SHOWCASE_CARDS
-      : SERVICE_SHOWCASE_CARDS.filter((c) => c.filterKey === activeFilter);
+  const visibleCards = SERVICE_SHOWCASE_CARDS.filter((c) =>
+    c.filterMatch.includes(activeFilter)
+  );
 
-  const visibleProofExamples =
-    activeFilter === "all"
-      ? SHIPPED_PROOF_EXAMPLES
-      : SHIPPED_PROOF_EXAMPLES.filter((p) => p.filterKey === activeFilter);
+  const visibleProofExamples = SHIPPED_PROOF_EXAMPLES.filter(
+    (p) =>
+      p.showInProofGrid &&
+      (activeFilter === "all" || p.filterKey === activeFilter)
+  );
+
+  const openPreviewById = (previewId: string) => {
+    const found = SHIPPED_PROOF_EXAMPLES.find((p) => p.id === previewId);
+    if (found) setPreviewExample(found);
+  };
 
   const statsMetrics = getStatsMetrics(currency);
   const comparisonRows = getComparisonRows(currency);
@@ -490,31 +495,25 @@ export function LandingPage() {
                 >
                   <p className="font-mono text-xs text-slate-300">
                     Sprints from{" "}
-                    <AnimatePresence mode="wait">
-                      <motion.span
-                        key={`hero-p1-${currency}`}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.16 }}
-                        className="inline-block text-amber-200 font-semibold tabular-nums"
-                      >
-                        {PRICING_PLANS[0].price[currency]}
-                      </motion.span>
-                    </AnimatePresence>{" "}
+                    <motion.span
+                      key={`hero-p1-${currency}`}
+                      initial={{ opacity: 0.35, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.16 }}
+                      className="inline-block text-amber-200 font-semibold tabular-nums"
+                    >
+                      {PRICING_PLANS[0].price[currency]}
+                    </motion.span>{" "}
                     one-time • Retainer{" "}
-                    <AnimatePresence mode="wait">
-                      <motion.span
-                        key={`hero-p2-${currency}`}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.16 }}
-                        className="inline-block text-cyan-300 font-semibold tabular-nums"
-                      >
-                        {PRICING_PLANS[1].price[currency]}/mo
-                      </motion.span>
-                    </AnimatePresence>
+                    <motion.span
+                      key={`hero-p2-${currency}`}
+                      initial={{ opacity: 0.35, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.16 }}
+                      className="inline-block text-cyan-300 font-semibold tabular-nums"
+                    >
+                      {PRICING_PLANS[1].price[currency]}/mo
+                    </motion.span>
                   </p>
                   <div className="md:hidden">
                     <CurrencyToggle
@@ -636,14 +635,8 @@ export function LandingPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: "some" }}
                   transition={{ duration: 0.4, delay: idx * 0.06 }}
-                  whileHover={{ y: -7, scale: 1.02 }}
-                  onClick={() =>
-                    openModal({
-                      plan: card.planId,
-                      taskType: card.filterKey,
-                      brief: `Target task (${card.title}): `,
-                    })
-                  }
+                  whileHover={{ y: -5, scale: 1.015 }}
+                  onClick={() => openPreviewById(card.previewId)}
                   className="group min-w-0 rounded-3xl border border-white/15 bg-[#0B0D1E]/95 p-5 sm:p-6 text-left flex flex-col justify-between shadow-xl backdrop-blur-xl transition-all hover:border-white/30 hover:shadow-[0_26px_64px_-14px_rgba(139,92,246,0.42)]"
                 >
                   <div className="min-w-0">
@@ -672,7 +665,7 @@ export function LandingPage() {
                   </div>
 
                   <div className="pt-3 border-t border-white/10 flex items-center justify-between font-mono text-xs text-amber-200">
-                    <span>Drop brief</span>
+                    <span>Inspect preview &amp; scope</span>
                     <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-transform group-hover:translate-x-1 group-hover:bg-white/15">
                       →
                     </span>
@@ -697,11 +690,15 @@ export function LandingPage() {
                   <motion.div
                     key={example.id}
                     layout
+                    data-cursor="explore"
+                    data-cursor-text="Preview Scope →"
                     initial={{ opacity: 0, y: 18 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: "some" }}
                     transition={{ duration: 0.35, delay: idx * 0.05 }}
-                    className="min-w-0 rounded-2xl border border-white/15 bg-[#0B0D1E] p-5 sm:p-6 shadow-xl flex flex-col justify-between"
+                    whileHover={{ y: -4 }}
+                    onClick={() => setPreviewExample(example)}
+                    className="cursor-pointer min-w-0 rounded-2xl border border-white/15 bg-[#0B0D1E] p-5 sm:p-6 shadow-xl flex flex-col justify-between hover:border-cyan-400/45 transition-colors"
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -717,15 +714,26 @@ export function LandingPage() {
                         {example.title}
                       </h3>
 
+                      {/* Before -> After Bottleneck Metric Pill */}
+                      <div className="rounded-xl border border-white/10 bg-[#121631] px-3 py-2 mb-3 font-mono text-[11px]">
+                        <span className="text-rose-200">
+                          {example.beforeMetric}
+                        </span>{" "}
+                        <span className="text-slate-400">→</span>{" "}
+                        <span className="text-emerald-300 font-semibold">
+                          {example.afterMetric}
+                        </span>
+                      </div>
+
                       <p className="text-xs sm:text-[13px] text-slate-300 leading-relaxed mb-2 break-words">
                         <span className="text-white font-semibold">
-                          Problem:{" "}
+                          Bottleneck:{" "}
                         </span>
                         {example.problemSolved}
                       </p>
                       <p className="text-xs sm:text-[13px] text-slate-200 leading-relaxed break-words">
                         <span className="text-emerald-300 font-semibold">
-                          Output:{" "}
+                          Shipped:{" "}
                         </span>
                         {example.outputShipped}
                       </p>
@@ -733,35 +741,47 @@ export function LandingPage() {
 
                     <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
                       <span className="font-mono text-[10px] text-slate-400">
-                        {example.previewNote}
+                        {example.stack.slice(0, 2).join(" • ")}
                       </span>
 
-                      <div className="flex items-center gap-3">
-                        <button
-                          type="button"
-                          data-cursor="magnetic"
-                          onClick={() => setPreviewExample(example)}
-                          className="font-mono text-xs font-semibold text-cyan-300 hover:text-cyan-200 transition-colors whitespace-nowrap"
-                        >
-                          {example.demoLabel} →
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        data-cursor="magnetic"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPreviewExample(example);
+                        }}
+                        className="font-mono text-xs font-semibold text-cyan-300 hover:text-cyan-200 transition-colors whitespace-nowrap"
+                      >
+                        {example.demoLabel} →
+                      </button>
                     </div>
                   </motion.div>
                 ))}
               </div>
             </div>
 
-            {/* Clear "What's Not Included" Guardrail Strip */}
-            <div className="mt-6 rounded-2xl border border-rose-400/25 bg-[#0B0D1E]/95 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-2.5 text-xs sm:text-sm text-slate-200">
-              <span className="self-start sm:self-auto shrink-0 rounded-full border border-rose-400/40 bg-rose-500/20 px-3 py-0.5 font-mono text-[11px] font-semibold text-rose-200">
-                What&apos;s Not Included
-              </span>
-              <span className="break-words">
-                Multi-month custom backend ERP systems, native iOS/Android App
-                Store publishing, and live phone or video calls are excluded to
-                protect our 48-hour delivery speed.
-              </span>
+            {/* Clear Scope, >48h Overflow & Exclusions Strip */}
+            <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+              <div className="rounded-2xl border border-amber-300/25 bg-[#0B0D1E]/95 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-2.5 text-xs sm:text-sm text-slate-200">
+                <span className="self-start sm:self-auto shrink-0 rounded-full border border-amber-300/40 bg-amber-400/15 px-3 py-0.5 font-mono text-[11px] font-semibold text-amber-200">
+                  &gt;48h &amp; Scope Rule
+                </span>
+                <span className="break-words">
+                  If a task exceeds 48h or scope expands mid-sprint, we pause
+                  and split it into 48h milestones or re-scope before building.
+                </span>
+              </div>
+
+              <div className="rounded-2xl border border-rose-400/25 bg-[#0B0D1E]/95 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-2.5 text-xs sm:text-sm text-slate-200">
+                <span className="self-start sm:self-auto shrink-0 rounded-full border border-rose-400/40 bg-rose-500/20 px-3 py-0.5 font-mono text-[11px] font-semibold text-rose-200">
+                  What&apos;s Not Included
+                </span>
+                <span className="break-words">
+                  Multi-month custom ERP backends, native App Store publishing,
+                  and live phone or video calls are excluded.
+                </span>
+              </div>
             </div>
           </section>
 
@@ -924,26 +944,23 @@ export function LandingPage() {
                 <p className="font-mono text-xs uppercase tracking-wider text-cyan-300 mb-2">
                   Transparent {currency} Pricing
                 </p>
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={`pricing-header-${currency}`}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
-                  >
-                    <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-white">
-                      {currency === "INR"
-                        ? "Fixed upfront pricing in INR (₹)"
-                        : "Fixed upfront pricing in USD ($)"}
-                    </h2>
-                    <p className="mt-2.5 text-sm sm:text-base text-slate-300">
-                      {currency === "INR"
-                        ? "100% upfront per sprint or monthly pass via UPI, NEFT, or Razorpay."
-                        : "100% upfront per sprint or monthly pass via Stripe, Wise, or international card."}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
+                <motion.div
+                  key={`pricing-header-${currency}`}
+                  initial={{ opacity: 0.4, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-white">
+                    {currency === "INR"
+                      ? "Fixed upfront pricing in INR (₹)"
+                      : "Fixed upfront pricing in USD ($)"}
+                  </h2>
+                  <p className="mt-2.5 text-sm sm:text-base text-slate-300">
+                    {currency === "INR"
+                      ? "100% upfront per sprint or monthly pass via UPI, NEFT, or Razorpay."
+                      : "100% upfront per sprint or monthly pass via Stripe, Wise, or international card."}
+                  </p>
+                </motion.div>
               </div>
 
               <div className="flex items-center gap-3 self-start sm:self-auto">
@@ -1002,22 +1019,19 @@ export function LandingPage() {
                         </div>
 
                         <div className="flex items-baseline gap-2 mb-3 min-h-[46px]">
-                          <AnimatePresence mode="wait">
-                            <motion.span
-                              key={`${plan.id}-${currency}`}
-                              initial={{ opacity: 0, y: 8 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -8 }}
-                              transition={{ duration: 0.2 }}
-                              className={`font-display text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums ${
-                                isHighlighted
-                                  ? "bg-gradient-to-r from-amber-200 via-white to-cyan-200 bg-clip-text text-transparent"
-                                  : "text-white"
-                              }`}
-                            >
-                              {plan.price[currency]}
-                            </motion.span>
-                          </AnimatePresence>
+                          <motion.span
+                            key={`${plan.id}-${currency}`}
+                            initial={{ opacity: 0.35, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.18 }}
+                            className={`font-display text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums ${
+                              isHighlighted
+                                ? "bg-gradient-to-r from-amber-200 via-white to-cyan-200 bg-clip-text text-transparent"
+                                : "text-white"
+                            }`}
+                          >
+                            {plan.price[currency]}
+                          </motion.span>
                           <span className="font-mono text-sm text-slate-300">
                             {plan.cadence[currency]}
                           </span>
@@ -1250,11 +1264,11 @@ export function LandingPage() {
           example={previewExample}
           currency={currency}
           onClose={() => setPreviewExample(null)}
-          onOpenCustomModal={(example) =>
+          onUseInBrief={(example) =>
             openModal({
-              plan: "sprint",
+              plan: example.planId,
               taskType: example.filterKey,
-              brief: `Similar to "${example.title}" — ${example.outputShipped}`,
+              brief: `${example.title} (${example.beforeMetric} → ${example.afterMetric})`,
             })
           }
         />

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  buildFourLineBrief,
   buildWhatsAppBriefUrl,
   CONTACT_EMAIL,
   Currency,
@@ -39,18 +40,14 @@ export function AsyncStartModal({
   const [contact, setContact] = useState("");
   const [taskType, setTaskType] = useState<TaskCategoryId>(initialTaskType);
   const [plan, setPlan] = useState<PlanId>(initialPlan);
-  const [brief, setBrief] = useState(initialBrief);
-  const [error, setError] = useState<string | null>(null);
-  const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
+  const [reference, setReference] = useState(initialBrief);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setTaskType(initialTaskType);
       setPlan(initialPlan);
-      setBrief(initialBrief);
-      setError(null);
-      setSubmittedUrl(null);
+      setReference(initialBrief);
       setCopied(false);
     }
   }, [isOpen, initialPlan, initialTaskType, initialBrief]);
@@ -64,67 +61,40 @@ export function AsyncStartModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  const selectedPlanObj =
-    PRICING_PLANS.find((p) => p.id === plan) ?? PRICING_PLANS[0];
   const selectedCategoryObj =
     TASK_OPTIONS.find((t) => t.id === taskType) ?? TASK_OPTIONS[0];
 
-  const buildFormattedBrief = () => {
-    const planText = `${selectedPlanObj.name} (${selectedPlanObj.price[currency]} ${selectedPlanObj.cadence[currency]})`;
-    return [
-      "Hi Atharva (ShipChat)! Dropping an async brief (zero calls needed):",
-      "",
-      `• Plan & Currency: ${planText} [${currency}]`,
-      `• Target Task / Goal: ${selectedCategoryObj.label}`,
-      `• Link / Loom / Brief Notes: ${brief.trim() || "[Paste Figma, Notion, doc, or pre-recorded Loom link]"}`,
-      "• Target Timeline: 48h sprint",
-      ...(name.trim() ? [`• Name: ${name.trim()}`] : []),
-      ...(contact.trim() ? [`• Reply Contact: ${contact.trim()}`] : []),
-    ].join("\n");
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !contact.trim() || !brief.trim()) {
-      setError("Please fill in your name, Email/WhatsApp, and a short brief.");
-      return;
-    }
-
-    setError(null);
-    const waUrl = buildWhatsAppBriefUrl({
-      currency,
-      plan,
-      taskLabel: selectedCategoryObj.label,
-      brief,
-      name,
-      contact,
-    });
-    setSubmittedUrl(waUrl);
-    window.open(waUrl, "_blank", "noopener,noreferrer");
-  };
-
-  const quickWhatsAppUrl = buildWhatsAppBriefUrl({
+  const fourLineBrief = buildFourLineBrief({
     currency,
     plan,
     taskLabel: selectedCategoryObj.label,
-    brief,
+    reference,
     name,
     contact,
   });
 
+  const whatsappUrl = buildWhatsAppBriefUrl({
+    currency,
+    plan,
+    taskLabel: selectedCategoryObj.label,
+    brief: reference,
+    name,
+    contact,
+  });
+
+  const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+    `[ShipChat Brief] ${selectedCategoryObj.label} (${currency})`
+  )}&body=${encodeURIComponent(fourLineBrief)}`;
+
   const handleCopyBrief = async () => {
     try {
-      await navigator.clipboard.writeText(buildFormattedBrief());
+      await navigator.clipboard.writeText(fourLineBrief);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
       setCopied(false);
     }
   };
-
-  const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-    `[ShipChat Brief] ${selectedCategoryObj.label} (${currency}) — ${name.trim() || "New 48h Sprint"}`
-  )}&body=${encodeURIComponent(buildFormattedBrief())}`;
 
   return (
     <AnimatePresence>
@@ -151,7 +121,7 @@ export function AsyncStartModal({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative rounded-[22px] bg-[#0B0D1E] p-5 sm:p-7 max-h-[90vh] overflow-y-auto">
-              <div className="flex items-start justify-between gap-4 mb-5">
+              <div className="flex items-start justify-between gap-4 mb-4">
                 <div>
                   <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/45 bg-emerald-500/20 px-3 py-0.5 font-mono text-[11px] font-semibold text-emerald-200 mb-2">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -161,11 +131,16 @@ export function AsyncStartModal({
                     id="async-modal-title"
                     className="font-display text-xl font-bold text-white"
                   >
-                    Drop Your Brief in Chat
+                    4-Line Async Brief
                   </h2>
-                  <p className="text-sm text-slate-300 mt-1">
-                    Opens a pre-filled WhatsApp brief ({currency})—no Zoom calls
-                    ever.
+                  <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                    Customize below or hit{" "}
+                    <span className="text-white font-semibold">
+                      Open WhatsApp
+                    </span>{" "}
+                    /{" "}
+                    <span className="text-white font-semibold">Copy Brief</span>{" "}
+                    right away.
                   </p>
                 </div>
                 <button
@@ -179,50 +154,14 @@ export function AsyncStartModal({
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label
-                      htmlFor="intake-name"
-                      className="block text-xs font-semibold text-slate-200 mb-1.5"
-                    >
-                      Your Name
-                    </label>
-                    <input
-                      id="intake-name"
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Aarav / Alex"
-                      className="w-full rounded-xl border border-white/15 bg-[#121631] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-400 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="intake-contact"
-                      className="block text-xs font-semibold text-slate-200 mb-1.5"
-                    >
-                      Email or WhatsApp
-                    </label>
-                    <input
-                      id="intake-contact"
-                      type="text"
-                      value={contact}
-                      onChange={(e) => setContact(e.target.value)}
-                      placeholder="+91 98... or you@company.com"
-                      className="w-full rounded-xl border border-white/15 bg-[#121631] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-400 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="space-y-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label
                       htmlFor="intake-task-type"
                       className="block text-xs font-semibold text-slate-200 mb-1.5"
                     >
-                      Service Track
+                      1. Goal / Sprint Track
                     </label>
                     <select
                       id="intake-task-type"
@@ -245,7 +184,7 @@ export function AsyncStartModal({
                       htmlFor="intake-plan"
                       className="block text-xs font-semibold text-slate-200 mb-1.5"
                     >
-                      Plan ({currency})
+                      2. Budget / Currency ({currency})
                     </label>
                     <select
                       id="intake-plan"
@@ -264,92 +203,111 @@ export function AsyncStartModal({
 
                 <div>
                   <label
-                    htmlFor="intake-brief"
+                    htmlFor="intake-reference"
                     className="block text-xs font-semibold text-slate-200 mb-1.5"
                   >
-                    Brief, Figma, or Pre-recorded Loom Link
+                    3. Reference (Figma, Loom, URL, or quick notes)
                   </label>
                   <textarea
-                    id="intake-brief"
-                    rows={4}
-                    value={brief}
-                    onChange={(e) => setBrief(e.target.value)}
-                    placeholder="e.g. Need a Next.js landing page for our SaaS waitlist + pre-recorded Loom link: https://..."
+                    id="intake-reference"
+                    rows={3}
+                    value={reference}
+                    onChange={(e) => setReference(e.target.value)}
+                    placeholder="e.g. Figma link + need Next.js landing page with WhatsApp capture..."
                     className="w-full rounded-xl border border-white/15 bg-[#121631] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-400 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 resize-none"
                   />
                 </div>
 
-                {error && (
-                  <p
-                    role="alert"
-                    className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-3 py-2 text-xs text-rose-200"
-                  >
-                    {error}
-                  </p>
-                )}
-
-                {submittedUrl && (
-                  <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/15 p-3.5 space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-medium text-emerald-200">
-                      <CheckIcon className="w-4 h-4 shrink-0 text-emerald-300" />
-                      <span>
-                        Pre-filled WhatsApp chat opened! Reopen or copy your
-                        brief below.
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <a
-                        href={submittedUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-cursor="magnetic"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-300 transition-colors"
-                      >
-                        Open WhatsApp Chat
-                        <ArrowRightIcon className="w-3.5 h-3.5" />
-                      </a>
-                      <button
-                        type="button"
-                        data-cursor="magnetic"
-                        onClick={handleCopyBrief}
-                        className="rounded-xl border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
-                      >
-                        {copied ? "Copied!" : "Copy Brief"}
-                      </button>
-                    </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      htmlFor="intake-name"
+                      className="block text-xs font-semibold text-slate-200 mb-1.5"
+                    >
+                      Your Name (optional)
+                    </label>
+                    <input
+                      id="intake-name"
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Aarav / Alex"
+                      className="w-full rounded-xl border border-white/15 bg-[#121631] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-400 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                    />
                   </div>
-                )}
 
+                  <div>
+                    <label
+                      htmlFor="intake-contact"
+                      className="block text-xs font-semibold text-slate-200 mb-1.5"
+                    >
+                      Reply Email / WhatsApp (optional)
+                    </label>
+                    <input
+                      id="intake-contact"
+                      type="text"
+                      value={contact}
+                      onChange={(e) => setContact(e.target.value)}
+                      placeholder="+91 98... or you@company.com"
+                      className="w-full rounded-xl border border-white/15 bg-[#121631] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-400 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                    />
+                  </div>
+                </div>
+
+                {/* Live 4-Line Brief Preview Box */}
+                <div className="rounded-2xl border border-cyan-400/30 bg-[#121631] p-3.5">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">
+                      Ready-to-Send 4-Line Brief
+                    </span>
+                    <button
+                      type="button"
+                      data-cursor="magnetic"
+                      onClick={handleCopyBrief}
+                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[11px] font-semibold text-white hover:bg-white/15 transition-colors"
+                    >
+                      {copied && (
+                        <CheckIcon className="w-3 h-3 text-emerald-300" />
+                      )}
+                      <span>{copied ? "Copied!" : "Copy Brief"}</span>
+                    </button>
+                  </div>
+                  <pre className="font-mono text-[11px] sm:text-xs text-slate-200 whitespace-pre-wrap break-words leading-relaxed">
+                    {fourLineBrief}
+                  </pre>
+                </div>
+
+                {/* One-Click Primary Actions */}
                 <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                  <button
-                    type="submit"
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     data-cursor="magnetic"
                     className="flex-1 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-200 via-violet-200 to-cyan-200 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_12px_30px_-6px_rgba(167,139,250,0.55)] hover:brightness-105 transition-all"
                   >
-                    <span>Send Brief on WhatsApp</span>
+                    <span>Open WhatsApp</span>
                     <ArrowRightIcon className="w-4 h-4" />
+                  </a>
+
+                  <button
+                    type="button"
+                    data-cursor="magnetic"
+                    onClick={handleCopyBrief}
+                    className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 px-4 py-3 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 transition-colors"
+                  >
+                    {copied ? "Copied Brief ✓" : "Copy Brief"}
                   </button>
+
                   <a
                     href={mailtoHref}
                     data-cursor="magnetic"
                     className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-white/20 bg-white/5 px-4 py-3 text-xs font-semibold text-slate-200 hover:bg-white/10 transition-colors"
                   >
-                    Email Instead
+                    Email
                   </a>
                 </div>
-
-                <div className="pt-1 text-center">
-                  <a
-                    href={quickWhatsAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor="magnetic"
-                    className="font-mono text-[11px] text-cyan-300 hover:text-cyan-200 underline underline-offset-4"
-                  >
-                    In a rush? Skip form &amp; open pre-filled WhatsApp template →
-                  </a>
-                </div>
-              </form>
+              </div>
             </div>
           </motion.div>
         </motion.div>

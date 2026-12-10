@@ -20,7 +20,9 @@ export const CONTACT_EMAIL = "atharva9131@gmail.com";
 export interface ServiceShowcaseCard {
   id: string;
   filterKey: TaskCategoryId;
+  filterMatch: ServiceFilterId[];
   planId: PlanId;
+  previewId: string;
   title: string;
   summary: string;
   turnaroundTag: string;
@@ -33,12 +35,14 @@ export const SERVICE_SHOWCASE_CARDS: ServiceShowcaseCard[] = [
   {
     id: "web",
     filterKey: "web",
+    filterMatch: ["all", "web"],
     planId: "sprint",
+    previewId: "proof-d2c",
     title: "Web & Landing Pages",
     summary:
-      "High-converting Next.js marketing pages, launch funnels & responsive overhauls.",
+      "High-converting Next.js marketing pages, launch funnels & mobile speed overhauls.",
     turnaroundTag: "48h",
-    cursorText: "48h Sprint →",
+    cursorText: "Preview Sprint →",
     accent: "cyan",
     deliverables: [
       "Next.js / React marketing & launch sites",
@@ -49,12 +53,14 @@ export const SERVICE_SHOWCASE_CARDS: ServiceShowcaseCard[] = [
   {
     id: "ui",
     filterKey: "ui",
+    filterMatch: ["all", "ui"],
     planId: "sprint",
+    previewId: "proof-saas",
     title: "UI & Frontend Sprints",
     summary:
       "Dashboard redesigns, reusable Tailwind components, checkout flows & bug fixes.",
     turnaroundTag: "48h",
-    cursorText: "Preview",
+    cursorText: "Preview Sprint →",
     accent: "violet",
     deliverables: [
       "SaaS dashboard & data-table redesigns",
@@ -65,12 +71,14 @@ export const SERVICE_SHOWCASE_CARDS: ServiceShowcaseCard[] = [
   {
     id: "automation",
     filterKey: "automation",
+    filterMatch: ["all", "automation"],
     planId: "sprint",
+    previewId: "proof-bot",
     title: "AI & Workflow Bots",
     summary:
       "WhatsApp/Instagram lead bots, CRM-to-Notion syncs & custom internal micro-tools.",
     turnaroundTag: "48h",
-    cursorText: "48h Sprint →",
+    cursorText: "Preview Sprint →",
     accent: "amber",
     deliverables: [
       "WhatsApp & Instagram AI lead qualification",
@@ -81,12 +89,14 @@ export const SERVICE_SHOWCASE_CARDS: ServiceShowcaseCard[] = [
   {
     id: "retainer",
     filterKey: "web",
+    filterMatch: ["all"],
     planId: "retainer",
+    previewId: "proof-retainer",
     title: "Async Growth Retainer",
     summary:
       "Ongoing build queue for founders shipping new pages, UI & automations every week.",
     turnaroundTag: "Monthly",
-    cursorText: "Start Chat",
+    cursorText: "Preview Pass →",
     accent: "emerald",
     deliverables: [
       "1 active task at a time from your backlog",
@@ -105,16 +115,16 @@ export interface TimelineMilestone {
 export interface ShippedProofExample {
   id: string;
   filterKey: TaskCategoryId;
+  planId: PlanId;
+  showInProofGrid: boolean;
   categoryLabel: string;
   title: string;
   turnaround: string;
+  beforeMetric: string;
+  afterMetric: string;
   problemSolved: string;
   outputShipped: string;
   previewNote: string;
-  /**
-   * Replace demoUrl / walkthroughUrl with your live Vercel / Loom URLs when ready.
-   * Keep "#" if using the built-in interactive scope preview modal.
-   */
   demoUrl: string;
   walkthroughUrl: string;
   demoLabel: string;
@@ -128,26 +138,30 @@ export interface ShippedProofExample {
     metrics: { label: string; value: string }[];
     flowSteps: string[];
   };
-  accent: "cyan" | "violet" | "amber";
+  accent: "cyan" | "violet" | "amber" | "emerald";
 }
 
 export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
   {
     id: "proof-d2c",
     filterKey: "web",
+    planId: "sprint",
+    showInProofGrid: true,
     categoryLabel: "Landing Pages & Web",
     title: "D2C Skincare Launch Funnel",
     turnaround: "36h",
+    beforeMetric: "3.9s mobile LCP",
+    afterMetric: "1.1s LCP + 1-tap order",
     problemSolved:
-      "Slow legacy template was hurting mobile paid-ad conversion rates.",
+      "Slow legacy template was leaking mobile paid-ad traffic before checkout.",
     outputShipped:
-      "Custom Next.js landing page with instant WhatsApp order capture and mobile speed polish.",
+      "Custom Next.js landing page with instant WhatsApp SKU order capture.",
     previewNote: "Example Sprint • Staging Repo",
     demoUrl: "#", // <-- Replace with live Vercel preview URL
     walkthroughUrl: "#", // <-- Replace with pre-recorded Loom walkthrough URL
-    demoLabel: "Inspect Scope & Demo",
+    demoLabel: "Preview Scope",
     scopeBoundary:
-      "Covers 1 focused launch page + WhatsApp lead webhook; excludes multi-page e-commerce catalogs or custom ERP backends.",
+      "Covers 1 focused launch page + WhatsApp order webhook; multi-page e-commerce catalogs split into milestones.",
     stack: ["Next.js 14", "Tailwind CSS", "WhatsApp Webhook"],
     scopeHighlights: [
       "Conversion-focused hero + social proof + bundle selector",
@@ -173,7 +187,7 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
       {
         hour: "36h",
         milestone: "Shipped",
-        detail: "Live staging URL, Git repo, and walkthrough delivered.",
+        detail: "Live staging URL, Git repo, and pre-recorded Loom delivered.",
       },
     ],
     previewMock: {
@@ -181,8 +195,8 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
       headline: "GlowLab Serum Launch Page + Instant WhatsApp Checkout",
       metrics: [
         { label: "Mobile LCP", value: "1.1s" },
-        { label: "Checkout Steps", value: "1 Tap" },
-        { label: "Shipped In", value: "36 hrs" },
+        { label: "Checkout Flow", value: "1 Tap" },
+        { label: "Turnaround", value: "36 hrs" },
       ],
       flowSteps: [
         "Hero + Bundle Selector",
@@ -195,19 +209,23 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
   {
     id: "proof-saas",
     filterKey: "ui",
+    planId: "sprint",
+    showInProofGrid: true,
     categoryLabel: "UI & Frontend Sprints",
     title: "B2B SaaS Onboarding & Dashboard Fix",
     turnaround: "44h",
+    beforeMetric: "34% step-2 drop-off",
+    afterMetric: "Inline validation + responsive grid",
     problemSolved:
-      "High step-2 signup drop-off and broken data tables on tablet viewports.",
+      "High step-2 signup friction and broken data tables on tablet viewports.",
     outputShipped:
       "Responsive Tailwind UI refactor, inline step-2 validation, and clean GitHub PR.",
     previewNote: "Example Sprint • GitHub PR",
     demoUrl: "#", // <-- Replace with live staging PR / preview URL
     walkthroughUrl: "#", // <-- Replace with pre-recorded Loom walkthrough URL
-    demoLabel: "Inspect Scope & Demo",
+    demoLabel: "Preview Scope",
     scopeBoundary:
-      "Covers 1 scoped frontend/UI module PR; excludes backend database migrations or multi-week full-app rewrites.",
+      "Covers 1 scoped frontend/UI module PR; backend database migrations or multi-week rewrites split into milestones.",
     stack: ["React", "TypeScript", "Tailwind CSS"],
     scopeHighlights: [
       "Rebuilt 4 dense tables with responsive mobile card fallbacks",
@@ -232,7 +250,7 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
       },
       {
         hour: "44h",
-        milestone: "PR Merged",
+        milestone: "PR Ready",
         detail: "Opened clean PR #142 with staging preview link.",
       },
     ],
@@ -240,9 +258,9 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
       badge: "GitHub PR #142 • Staging Verified",
       headline: "SaaS Analytics Workspace & 2-Step Onboarding Flow",
       metrics: [
-        { label: "Breakpoints", value: "375–1440px" },
+        { label: "Viewports", value: "375–1440px" },
         { label: "Components", value: "12 Typed" },
-        { label: "Shipped In", value: "44 hrs" },
+        { label: "Turnaround", value: "44 hrs" },
       ],
       flowSteps: [
         "Inline Step-2 Validation",
@@ -255,19 +273,23 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
   {
     id: "proof-bot",
     filterKey: "automation",
+    planId: "sprint",
+    showInProofGrid: true,
     categoryLabel: "AI & Workflow Automations",
     title: "WhatsApp + AI Lead Triage Pipeline",
     turnaround: "28h",
+    beforeMetric: "90m/day manual sorting",
+    afterMetric: "<1.8s AI sync to Notion",
     problemSolved:
-      "Manual copy-pasting of inbound DM leads into spreadsheets wasted 90 mins/day.",
+      "Founder spent 90 mins/day manually copy-pasting inbound DM leads into sheets.",
     outputShipped:
       "Automated WhatsApp webhook + AI lead scorer syncing qualified leads to Notion & Slack.",
     previewNote: "Example Sprint • Live Webhook",
     demoUrl: "#", // <-- Replace with Loom / workflow diagram URL
     walkthroughUrl: "#", // <-- Replace with pre-recorded Loom walkthrough URL
-    demoLabel: "Inspect Scope & Demo",
+    demoLabel: "Preview Scope",
     scopeBoundary:
-      "Covers 1 end-to-end automation pipeline + runbook; excludes custom enterprise ERP integrations or third-party API fees.",
+      "Covers 1 end-to-end automation pipeline + runbook; custom enterprise ERP integrations excluded.",
     stack: ["Node.js Webhook", "LLM Classifier", "Notion & Slack API"],
     scopeHighlights: [
       "Captures name, budget & use-case automatically from inbound DMs",
@@ -302,7 +324,7 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
       metrics: [
         { label: "Latency", value: "< 1.8s" },
         { label: "Time Saved", value: "90m / day" },
-        { label: "Shipped In", value: "28 hrs" },
+        { label: "Turnaround", value: "28 hrs" },
       ],
       flowSteps: [
         "WhatsApp DM Trigger",
@@ -311,6 +333,65 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
       ],
     },
     accent: "amber",
+  },
+  {
+    id: "proof-retainer",
+    filterKey: "web",
+    planId: "retainer",
+    showInProofGrid: false,
+    categoryLabel: "Monthly Build Queue",
+    title: "Async Growth Retainer Pass",
+    turnaround: "Avg. 48h/task",
+    beforeMetric: "2–4 wk agency delays",
+    afterMetric: "1 task shipped every ~48h",
+    problemSolved:
+      "Founders losing momentum waiting weeks on freelancers or sitting through status calls.",
+    outputShipped:
+      "Continuous Next.js landing pages, product UI upgrades & workflow automations from one queue.",
+    previewNote: "Monthly Pass • Pause Anytime",
+    demoUrl: "#",
+    walkthroughUrl: "#",
+    demoLabel: "Preview Pass",
+    scopeBoundary:
+      "1 active task at a time; tasks exceeding 48h split cleanly into sequential milestones.",
+    stack: ["Next.js / React", "Tailwind CSS", "AI & Webhooks"],
+    scopeHighlights: [
+      "Unlimited backlog queue (1 active task worked at a time)",
+      "Dedicated WhatsApp or Slack channel directly with Atharva",
+      "Fast revisions in active task scope • Pause or cancel anytime",
+    ],
+    timelineBreakdown: [
+      {
+        hour: "Day 01",
+        milestone: "Backlog Kickoff",
+        detail: "Share your top 3 priorities in WhatsApp or Slack.",
+      },
+      {
+        hour: "48h",
+        milestone: "Task #1 Shipped",
+        detail: "First live PR or staging build delivered + async walkthrough.",
+      },
+      {
+        hour: "Ongoing",
+        milestone: "Continuous Queue",
+        detail: "Next task starts automatically as soon as you sign off.",
+      },
+    ],
+    previewMock: {
+      badge: "Monthly Retainer • Continuous Shipping",
+      headline: "Always-On Tech & Web Execution Without Full-Time Overhead",
+      metrics: [
+        { label: "Active Queue", value: "1 Task" },
+        { label: "Avg. Ship", value: "~48 hrs" },
+        { label: "Meetings", value: "0 Calls" },
+      ],
+      flowSteps: [
+        "Drop Backlog in Chat",
+        "48h Milestone Delivery",
+        "Approve & Pull Next",
+      ],
+    },
+    accent: "emerald",
   },
 ];
 
@@ -498,14 +579,15 @@ export const FAQ_ITEMS: FaqItem[] = [
       "Send whatever takes 2 minutes: bullet points, docs, Figma links, screenshots, voice notes, or a pre-recorded Loom screen walkthrough via WhatsApp, Slack, or email. Any walkthrough we send back is also pre-recorded—never a live call.",
   },
   {
-    question: "What happens if a task is bigger than 48 hours?",
+    question:
+      "What happens if a task exceeds 48h or scope changes mid-sprint?",
     answer:
-      "We split larger builds into clear 48-hour milestones before starting. You receive working, reviewable progress on a live staging link or pull request every 2 days instead of waiting weeks.",
+      "If a task exceeds 48 hours or scope expands mid-sprint, we pause and split it into clear 48-hour milestones (or re-scope before building)—never silently stretching the SLA or surprising you.",
   },
   {
     question: "How do payments work?",
     answer:
-      "100% upfront for single 48h sprints, or upfront monthly billing for retainers. India (INR): UPI, NEFT/bank transfer, or Razorpay (₹7,999 sprint / ₹24,999/mo retainer). International (USD): Stripe, Wise, or international invoice ($149 sprint / $499/mo retainer). Active task scope is locked once started (major scope changes or >48h tasks split into clear milestones), with no refunds once build work begins—pause or cancel anytime for future retainer cycles.",
+      "100% upfront for single 48h sprints, or upfront monthly billing for retainers. India (INR): UPI, NEFT/bank transfer, or Razorpay (₹7,999 sprint / ₹24,999/mo retainer). International (USD): Stripe, Wise, or international invoice ($149 sprint / $499/mo retainer). Active task scope is locked once started, with no refunds once build work begins—pause or cancel anytime for future retainer cycles.",
   },
   {
     question: "How do async revisions work without breaking the 48h SLA?",
@@ -519,6 +601,35 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
 ];
 
+export function buildFourLineBrief(params: {
+  currency: Currency;
+  plan?: PlanId;
+  taskLabel?: string;
+  reference?: string;
+  name?: string;
+  contact?: string;
+}): string {
+  const selectedPlan =
+    PRICING_PLANS.find((p) => p.id === (params.plan ?? "sprint")) ??
+    PRICING_PLANS[0];
+  const budgetText = `${selectedPlan.price[params.currency]} ${params.currency} (${selectedPlan.name})`;
+
+  const lines = [
+    `Goal: ${params.taskLabel?.trim() || "48h Web / UI / Automation Sprint"}`,
+    "Deadline: 48h sprint",
+    `Reference: ${params.reference?.trim() || "[Figma / Loom / URL / brief notes]"}`,
+    `Budget / Currency: ${budgetText}`,
+  ];
+
+  if (params.name?.trim() || params.contact?.trim()) {
+    lines.push(
+      `From: ${[params.name?.trim(), params.contact?.trim()].filter(Boolean).join(" • ")}`
+    );
+  }
+
+  return lines.join("\n");
+}
+
 export function buildWhatsAppBriefUrl(params: {
   currency: Currency;
   plan?: PlanId;
@@ -527,26 +638,16 @@ export function buildWhatsAppBriefUrl(params: {
   name?: string;
   contact?: string;
 }): string {
-  const selectedPlan =
-    PRICING_PLANS.find((p) => p.id === (params.plan ?? "sprint")) ??
-    PRICING_PLANS[0];
-  const planSummary = `${selectedPlan.name} (${selectedPlan.price[params.currency]} ${selectedPlan.cadence[params.currency]})`;
+  const briefBody = buildFourLineBrief({
+    currency: params.currency,
+    plan: params.plan,
+    taskLabel: params.taskLabel,
+    reference: params.brief,
+    name: params.name,
+    contact: params.contact,
+  });
 
-  const lines = [
-    "Hi Atharva (ShipChat)! Dropping an async brief (zero calls needed):",
-    "",
-    `• Plan & Currency: ${planSummary} [${params.currency}]`,
-    `• Target Task / Goal: ${params.taskLabel || "48h Web / UI / Automation Sprint"}`,
-    `• Link / Loom / Brief Notes: ${params.brief?.trim() || "[Paste Figma, Notion, doc, or pre-recorded Loom link here]"}`,
-    "• Target Timeline: 48h sprint",
-  ];
-
-  if (params.name?.trim()) {
-    lines.push(`• Name: ${params.name.trim()}`);
-  }
-  if (params.contact?.trim()) {
-    lines.push(`• Reply Contact: ${params.contact.trim()}`);
-  }
-
-  return `${WHATSAPP_BASE_URL}?text=${encodeURIComponent(lines.join("\n"))}`;
+  return `${WHATSAPP_BASE_URL}?text=${encodeURIComponent(
+    `Hi Atharva (ShipChat)! Dropping a 4-line brief:\n\n${briefBody}`
+  )}`;
 }
