@@ -9,8 +9,11 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#FAF8FF",
-        ink: "#0F1021",
+        cosmic: {
+          deep: "#0D0A1E",
+          mid: "#15102E",
+          card: "rgba(25, 19, 54, 0.62)",
+        },
       },
       fontFamily: {
         display: [
@@ -23,33 +26,28 @@ const config: Config = {
         mono: ["var(--font-jetbrains-mono)", "monospace"],
       },
       keyframes: {
-        marquee: {
-          "0%": { transform: "translateX(0%)" },
-          "100%": { transform: "translateX(-50%)" },
+        floatSlow: {
+          "0%, 100%": { transform: "translate3d(0, 0, 0) rotate(0deg)" },
+          "50%": { transform: "translate3d(0, -14px, 0) rotate(2deg)" },
+        },
+        floatAlt: {
+          "0%, 100%": { transform: "translate3d(0, 0, 0) rotate(0deg)" },
+          "50%": { transform: "translate3d(10px, -18px, 0) rotate(-3deg)" },
         },
         shimmer: {
-          "0%": { transform: "translateX(-140%) skewX(-20deg)" },
-          "100%": { transform: "translateX(260%) skewX(-20deg)" },
+          "0%": { transform: "translateX(-140%) skewX(-18deg)" },
+          "100%": { transform: "translateX(260%) skewX(-18deg)" },
         },
-        blobFloatA: {
-          "0%, 100%": { transform: "translate3d(0, 0, 0) scale(1)" },
-          "50%": { transform: "translate3d(32px, -28px, 0) scale(1.08)" },
-        },
-        blobFloatB: {
-          "0%, 100%": { transform: "translate3d(0, 0, 0) scale(1)" },
-          "50%": { transform: "translate3d(-34px, 24px, 0) scale(0.94)" },
-        },
-        blobFloatC: {
-          "0%, 100%": { transform: "translate3d(0, 0, 0) scale(1)" },
-          "50%": { transform: "translate3d(20px, 28px, 0) scale(1.06)" },
+        waterPulse: {
+          "0%, 100%": { opacity: "0.45", transform: "scaleX(1)" },
+          "50%": { opacity: "0.8", transform: "scaleX(1.06)" },
         },
       },
       animation: {
-        marquee: "marquee 30s linear infinite",
-        shimmer: "shimmer 2.6s ease-in-out infinite",
-        "blob-a": "blobFloatA 13s ease-in-out infinite",
-        "blob-b": "blobFloatB 16s ease-in-out infinite",
-        "blob-c": "blobFloatC 19s ease-in-out infinite",
+        "float-slow": "floatSlow 7s ease-in-out infinite",
+        "float-alt": "floatAlt 9s ease-in-out infinite",
+        shimmer: "shimmer 3s ease-in-out infinite",
+        "water-pulse": "waterPulse 6s ease-in-out infinite",
       },
     },
   },

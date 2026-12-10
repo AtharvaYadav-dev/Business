@@ -18,41 +18,41 @@ export function CurrencyToggle({
   layoutId = "currency-pill",
 }: CurrencyToggleProps) {
   const paddingClass =
-    size === "sm" ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-xs sm:text-sm";
+    size === "sm" ? "px-2.5 py-1 text-[11px]" : "px-3.5 py-1.5 text-xs sm:text-sm";
 
   const options: { id: Currency; label: string }[] = [
-    { id: "INR", label: "INR ₹" },
-    { id: "USD", label: "USD $" },
+    { id: "INR", label: "₹ INR" },
+    { id: "USD", label: "$ USD" },
   ];
 
   return (
     <div
       role="group"
       aria-label="Select pricing currency"
-      className="relative inline-flex items-center rounded-2xl border border-violet-200/80 bg-white/90 p-1 shadow-[0_8px_24px_-6px_rgba(139,92,246,0.2)] backdrop-blur-md"
+      className="relative inline-flex items-center rounded-full border border-white/15 bg-[#161133]/85 p-1 backdrop-blur-xl shadow-inner"
     >
       {options.map((opt) => {
         const isActive = currency === opt.id;
         return (
-          <motion.button
+          <button
             key={opt.id}
             type="button"
-            whileTap={{ scale: 0.96 }}
+            data-cursor="magnetic"
             onClick={() => onChange(opt.id)}
             aria-pressed={isActive}
-            className={`relative z-10 ${paddingClass} rounded-xl font-mono font-semibold transition-colors duration-150 ${
-              isActive ? "text-white" : "text-slate-600 hover:text-slate-950"
+            className={`relative z-10 ${paddingClass} rounded-full font-mono font-semibold transition-colors duration-150 ${
+              isActive ? "text-slate-950" : "text-slate-300 hover:text-white"
             }`}
           >
             {isActive && (
               <motion.span
                 layoutId={layoutId}
-                transition={{ type: "spring", stiffness: 450, damping: 30 }}
-                className="absolute inset-0 -z-10 rounded-xl bg-gradient-to-r from-cyan-500 via-violet-600 to-pink-500 shadow-[0_6px_18px_-4px_rgba(124,58,237,0.55)]"
+                transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-amber-200 via-violet-200 to-cyan-200 shadow-[0_0_18px_rgba(167,139,250,0.45)]"
               />
             )}
             {opt.label}
-          </motion.button>
+          </button>
         );
       })}
     </div>
