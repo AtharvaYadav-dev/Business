@@ -612,7 +612,8 @@ export function buildFourLineBrief(params: {
   const selectedPlan =
     PRICING_PLANS.find((p) => p.id === (params.plan ?? "sprint")) ??
     PRICING_PLANS[0];
-  const budgetText = `${selectedPlan.price[params.currency]} ${params.currency} (${selectedPlan.name})`;
+  const cadenceSuffix = selectedPlan.id === "retainer" ? "/mo" : "";
+  const budgetText = `${selectedPlan.price[params.currency]}${cadenceSuffix} ${params.currency} (${selectedPlan.name})`;
 
   const lines = [
     `Goal: ${params.taskLabel?.trim() || "48h Web / UI / Automation Sprint"}`,

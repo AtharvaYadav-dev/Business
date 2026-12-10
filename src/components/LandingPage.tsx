@@ -958,7 +958,7 @@ export function LandingPage() {
                   <p className="mt-2.5 text-sm sm:text-base text-slate-300">
                     {currency === "INR"
                       ? "100% upfront per sprint or monthly pass via UPI, NEFT, or Razorpay."
-                      : "100% upfront per sprint or monthly pass via Stripe, Wise, or international card."}
+                      : "100% upfront via Stripe, Wise, or international invoice."}
                   </p>
                 </motion.div>
               </div>
@@ -991,12 +991,30 @@ export function LandingPage() {
                     whileHover={{ y: -6, scale: 1.015 }}
                     className={
                       isHighlighted
-                        ? "relative min-w-0 rounded-3xl p-[2px] bg-gradient-to-br from-amber-200 via-violet-400 to-cyan-300 shadow-[0_28px_75px_-16px_rgba(167,139,250,0.52)]"
-                        : "min-w-0 rounded-3xl border border-white/15 bg-[#0B0D1E] shadow-2xl transition-all hover:border-white/30"
+                        ? "relative min-w-0 rounded-3xl p-[2px] bg-gradient-to-br from-amber-200 via-cyan-300 to-emerald-300 shadow-[0_28px_80px_-14px_rgba(251,191,36,0.22),0_20px_60px_-16px_rgba(34,211,238,0.28)]"
+                        : "relative min-w-0 overflow-hidden rounded-3xl border border-white/15 hover:border-cyan-400/40 bg-[#0B0D1E] shadow-2xl transition-all"
                     }
                   >
+                    {/* Tiered Top Highlight & Subtle Ambient Glow */}
+                    {!isHighlighted ? (
+                      <>
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/60 to-transparent"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-40 w-64 rounded-full bg-cyan-400/12 blur-[65px]"
+                        />
+                      </>
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-2 -z-10 rounded-[32px] bg-gradient-to-br from-amber-300/15 via-cyan-400/10 to-emerald-300/15 blur-2xl"
+                      />
+                    )}
                     <div
-                      className={`h-full rounded-[22px] p-5 sm:p-8 flex flex-col justify-between ${
+                      className={`relative h-full rounded-[22px] p-5 sm:p-8 flex flex-col justify-between ${
                         isHighlighted ? "bg-[#0B0D1E]" : ""
                       }`}
                     >
@@ -1074,8 +1092,8 @@ export function LandingPage() {
                         onClick={() => openModal({ plan: plan.id })}
                         className={`relative overflow-hidden w-full inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-bold transition-all ${
                           isHighlighted
-                            ? "bg-gradient-to-r from-amber-200 via-violet-200 to-cyan-200 text-slate-950 shadow-[0_14px_34px_-8px_rgba(167,139,250,0.6)]"
-                            : "border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                            ? "bg-gradient-to-r from-amber-200 via-cyan-200 to-emerald-200 text-slate-950 shadow-[0_14px_34px_-8px_rgba(34,211,238,0.45)]"
+                            : "bg-white/10 hover:bg-white/15 border border-white/20 text-white"
                         }`}
                       >
                         {isHighlighted && (

@@ -9,7 +9,7 @@ import {
 } from "@/data/shipchat";
 import { ArrowRightIcon, BoltIcon, CheckIcon, CloseIcon } from "./Icons";
 
-type PreviewTabId = "preview" | "deliverables" | "timeline";
+type PreviewTabId = "clock" | "preview" | "deliverables";
 
 interface ProofPreviewModalProps {
   example: ShippedProofExample | null;
@@ -24,12 +24,12 @@ export function ProofPreviewModal({
   onClose,
   onUseInBrief,
 }: ProofPreviewModalProps) {
-  const [activeTab, setActiveTab] = useState<PreviewTabId>("preview");
+  const [activeTab, setActiveTab] = useState<PreviewTabId>("clock");
   const [activeFlowStep, setActiveFlowStep] = useState(0);
 
   useEffect(() => {
     if (example) {
-      setActiveTab("preview");
+      setActiveTab("clock");
       setActiveFlowStep(0);
     }
   }, [example]);
@@ -44,9 +44,9 @@ export function ProofPreviewModal({
   }, [example, onClose]);
 
   const tabs: { id: PreviewTabId; label: string }[] = [
+    { id: "clock", label: "48h Clock & Scope" },
     { id: "preview", label: "Visual / Flow Preview" },
     { id: "deliverables", label: "Deliverables & Stack" },
-    { id: "timeline", label: "Turnaround Breakdown" },
   ];
 
   const directWhatsAppHref = example
@@ -54,7 +54,7 @@ export function ProofPreviewModal({
         currency,
         plan: example.planId,
         taskLabel: example.title,
-        brief: `Looking for a sprint similar to "${example.title}" (${example.outputShipped})`,
+        brief: `Looking for "${example.title}" (${example.outputShipped})`,
       })
     : "#";
 
@@ -79,7 +79,7 @@ export function ProofPreviewModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ type: "spring", stiffness: 360, damping: 28 }}
-            className="relative w-[95vw] sm:w-full max-w-2xl rounded-3xl p-[1.5px] bg-gradient-to-br from-cyan-400/60 via-violet-400/60 to-amber-200/60 shadow-[0_32px_90px_-14px_rgba(139,92,246,0.55)]"
+            className="relative w-[95vw] sm:w-full max-w-2xl rounded-3xl p-[1.5px] bg-gradient-to-br from-amber-200/55 via-violet-400/60 to-cyan-400/60 shadow-[0_32px_90px_-14px_rgba(139,92,246,0.55)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative rounded-[22px] bg-[#0B0D1E] p-5 sm:p-7 max-h-[90vh] overflow-y-auto">
@@ -89,7 +89,7 @@ export function ProofPreviewModal({
                   <div className="flex flex-wrap items-center gap-2 mb-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
                       <BoltIcon className="w-3 h-3 text-emerald-300" />
-                      Example Sprint • {example.turnaround}
+                      48h Clock &amp; Scope Preview • {example.turnaround}
                     </span>
                     <span className="font-mono text-[11px] text-cyan-300">
                       {example.categoryLabel}
@@ -107,7 +107,7 @@ export function ProofPreviewModal({
                   type="button"
                   data-cursor="magnetic"
                   onClick={onClose}
-                  aria-label="Close scope preview"
+                  aria-label="Close 48h clock and scope preview"
                   className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl p-1.5 text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
                 >
                   <CloseIcon className="w-5 h-5" />
@@ -117,7 +117,7 @@ export function ProofPreviewModal({
               {/* Interactive Modal Tabs */}
               <div
                 role="tablist"
-                aria-label="Sprint preview sections"
+                aria-label="48h clock and scope preview sections"
                 className="flex flex-wrap gap-1.5 rounded-2xl border border-white/15 bg-[#121631] p-1.5 mb-5"
               >
                 {tabs.map((tab) => {
@@ -154,6 +154,80 @@ export function ProofPreviewModal({
 
               {/* Tab Content */}
               <AnimatePresence mode="wait">
+                {activeTab === "clock" && (
+                  <motion.div
+                    key="tab-clock"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.18 }}
+                    className="space-y-4 mb-6"
+                  >
+                    {/* Day 1 (0-24h) & Day 2 (24-48h) Clock Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div className="rounded-2xl border border-cyan-400/35 bg-gradient-to-br from-cyan-500/15 via-[#121631] to-[#0B0D1E] p-4">
+                        <span className="inline-block rounded-full border border-cyan-400/40 bg-cyan-500/20 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-200 mb-2">
+                          Day 1 (0–24h)
+                        </span>
+                        <h3 className="font-display text-sm font-bold text-white mb-1.5">
+                          Brief Lock + First Build Milestone
+                        </h3>
+                        <p className="text-xs text-slate-200 leading-relaxed">
+                          Confirm requirements in chat with zero calls, then
+                          ship core layout, logic, or workflow in motion.
+                        </p>
+                      </div>
+
+                      <div className="rounded-2xl border border-emerald-400/40 bg-gradient-to-br from-emerald-500/15 via-[#121631] to-[#0B0D1E] p-4">
+                        <span className="inline-block rounded-full border border-emerald-400/45 bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-200 mb-2">
+                          Day 2 (24–48h)
+                        </span>
+                        <h3 className="font-display text-sm font-bold text-white mb-1.5">
+                          Staging URL + Async Loom + Revisions
+                        </h3>
+                        <p className="text-xs text-slate-200 leading-relaxed">
+                          Deliver live staging/preview link, pre-recorded async
+                          Loom walkthrough, and fast async revisions in scope.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Detailed Sprint Timeline */}
+                    <div className="space-y-2">
+                      {example.timelineBreakdown.map((step) => (
+                        <div
+                          key={step.hour}
+                          className="flex items-start gap-3 rounded-xl border border-white/10 bg-[#121631] p-3"
+                        >
+                          <span className="shrink-0 rounded-lg border border-amber-300/40 bg-amber-400/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-200">
+                            {step.hour}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="font-display text-xs sm:text-sm font-bold text-white">
+                              {step.milestone}
+                            </p>
+                            <p className="text-xs text-slate-300 mt-0.5 break-words">
+                              {step.detail}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Scope Boundaries */}
+                    <div className="rounded-xl border border-amber-300/30 bg-amber-400/10 p-3.5 text-xs text-amber-100 space-y-1">
+                      <span className="font-mono font-bold uppercase tracking-wider text-amber-200 block">
+                        Scope Boundaries (&gt;48h &amp; Mid-Sprint Rules)
+                      </span>
+                      <p className="break-words leading-relaxed">
+                        {example.scopeBoundary} Tasks exceeding 48h split cleanly
+                        into 48h milestones; scope changes are locked or
+                        re-scoped before building.
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
+
                 {activeTab === "preview" && (
                   <motion.div
                     key="tab-preview"
@@ -163,7 +237,6 @@ export function ProofPreviewModal({
                     transition={{ duration: 0.18 }}
                     className="space-y-4 mb-6"
                   >
-                    {/* Before -> After Bottleneck Bar */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="rounded-xl border border-rose-400/25 bg-rose-500/10 p-3.5">
                         <span className="font-mono text-[10px] uppercase tracking-wider text-rose-200 block mb-1">
@@ -237,21 +310,6 @@ export function ProofPreviewModal({
                         })}
                       </div>
                     </div>
-
-                    <div className="rounded-2xl border border-white/15 bg-[#121631] p-4 space-y-2 text-xs sm:text-sm">
-                      <p className="text-slate-200 leading-relaxed break-words">
-                        <span className="text-amber-200 font-semibold">
-                          Bottleneck Solved:{" "}
-                        </span>
-                        {example.problemSolved}
-                      </p>
-                      <p className="text-slate-200 leading-relaxed break-words">
-                        <span className="text-emerald-300 font-semibold">
-                          Output Shipped:{" "}
-                        </span>
-                        {example.outputShipped}
-                      </p>
-                    </div>
                   </motion.div>
                 )}
 
@@ -307,36 +365,6 @@ export function ProofPreviewModal({
                     </div>
                   </motion.div>
                 )}
-
-                {activeTab === "timeline" && (
-                  <motion.div
-                    key="tab-timeline"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.18 }}
-                    className="space-y-2.5 mb-6"
-                  >
-                    {example.timelineBreakdown.map((step) => (
-                      <div
-                        key={step.hour}
-                        className="flex items-start gap-3.5 rounded-xl border border-white/10 bg-[#121631] p-3.5"
-                      >
-                        <span className="shrink-0 rounded-lg border border-amber-300/40 bg-amber-400/15 px-2.5 py-1 font-mono text-xs font-bold text-amber-200">
-                          {step.hour}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-display text-sm font-bold text-white">
-                            {step.milestone}
-                          </p>
-                          <p className="text-xs sm:text-sm text-slate-300 mt-0.5 break-words">
-                            {step.detail}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </motion.div>
-                )}
               </AnimatePresence>
 
               {/* Footer Actions */}
@@ -347,7 +375,7 @@ export function ProofPreviewModal({
                   onClick={() => onUseInBrief(example)}
                   className="flex-1 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-200 via-violet-200 to-cyan-200 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_12px_30px_-6px_rgba(167,139,250,0.55)] hover:brightness-105 transition-all"
                 >
-                  <span>Use This in Brief →</span>
+                  <span>Use This in 4-Line Brief →</span>
                 </button>
 
                 <a
