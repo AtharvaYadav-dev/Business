@@ -43,7 +43,7 @@ export const SERVICE_SHOWCASE_CARDS: ServiceShowcaseCard[] = [
     deliverables: [
       "Next.js / React marketing & launch sites",
       "SaaS waitlists with lead-capture webhooks",
-      "Speed, SEO & mobile polish overhaul",
+      "Core Web Vitals & mobile layout polish",
     ],
   },
   {
@@ -57,9 +57,9 @@ export const SERVICE_SHOWCASE_CARDS: ServiceShowcaseCard[] = [
     cursorText: "Preview",
     accent: "violet",
     deliverables: [
-      "SaaS dashboard & table redesigns",
+      "SaaS dashboard & data-table redesigns",
       "Onboarding, pricing & payment UI flows",
-      "API wiring & responsive layout fixes",
+      "API wiring & cross-browser bug fixes",
     ],
   },
   {
@@ -75,7 +75,7 @@ export const SERVICE_SHOWCASE_CARDS: ServiceShowcaseCard[] = [
     deliverables: [
       "WhatsApp & Instagram AI lead qualification",
       "CRM, Sheets, Notion & Slack pipelines",
-      "Custom internal calculators & admin tools",
+      "Custom calculators & lightweight admin tools",
     ],
   },
   {
@@ -84,8 +84,8 @@ export const SERVICE_SHOWCASE_CARDS: ServiceShowcaseCard[] = [
     planId: "retainer",
     title: "Async Growth Retainer",
     summary:
-      "Ongoing async task queue with 48h avg. turnaround & fast revisions within scope.",
-    turnaroundTag: "48h",
+      "Ongoing build queue for founders shipping new pages, UI & automations every week.",
+    turnaroundTag: "Monthly",
     cursorText: "Start Chat",
     accent: "emerald",
     deliverables: [
@@ -95,6 +95,12 @@ export const SERVICE_SHOWCASE_CARDS: ServiceShowcaseCard[] = [
     ],
   },
 ];
+
+export interface TimelineMilestone {
+  hour: string;
+  milestone: string;
+  detail: string;
+}
 
 export interface ShippedProofExample {
   id: string;
@@ -113,6 +119,13 @@ export interface ShippedProofExample {
   demoLabel: string;
   stack: string[];
   scopeHighlights: string[];
+  timelineBreakdown: TimelineMilestone[];
+  previewMock: {
+    badge: string;
+    headline: string;
+    metrics: { label: string; value: string }[];
+    flowSteps: string[];
+  };
   accent: "cyan" | "violet" | "amber";
 }
 
@@ -127,15 +140,51 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
       "Slow legacy template was hurting mobile paid-ad conversion rates.",
     outputShipped:
       "Custom Next.js landing page with instant WhatsApp order capture and mobile speed polish.",
-    previewNote: "Example Sprint • Staging Repo + Vercel Preview",
-    demoUrl: "#", // <-- Replace with live Vercel preview URL (e.g. "https://demo-d2c.vercel.app")
+    previewNote: "Example Sprint • Staging Repo",
+    demoUrl: "#", // <-- Replace with live Vercel preview URL
     demoLabel: "Inspect Scope & Demo",
     stack: ["Next.js 14", "Tailwind CSS", "WhatsApp Webhook"],
     scopeHighlights: [
-      "Hero + comparison grid optimized for mobile ad traffic",
-      "Sticky checkout / WhatsApp order trigger under 1.2s LCP",
-      "Async handover video + Vercel-ready Git repository",
+      "Conversion-focused hero + social proof + bundle selector",
+      "Sticky mobile WhatsApp order drawer with pre-filled SKU brief",
+      "Clean Vercel-ready repository with zero external bloat",
     ],
+    timelineBreakdown: [
+      {
+        hour: "00h",
+        milestone: "Brief Accepted",
+        detail: "Brand kit, product photos, and Figma notes confirmed in chat.",
+      },
+      {
+        hour: "14h",
+        milestone: "Core Build",
+        detail: "Next.js sections, bundle toggle, and responsive layout built.",
+      },
+      {
+        hour: "28h",
+        milestone: "Staging & QA",
+        detail: "Lighthouse speed pass + mobile Safari testing completed.",
+      },
+      {
+        hour: "36h",
+        milestone: "Shipped",
+        detail: "Live staging URL, Git repo, and walkthrough delivered.",
+      },
+    ],
+    previewMock: {
+      badge: "Vercel Staging • Live Build",
+      headline: "GlowLab Serum Launch Page + Instant WhatsApp Checkout",
+      metrics: [
+        { label: "Mobile LCP", value: "1.1s" },
+        { label: "Checkout Steps", value: "1 Tap" },
+        { label: "Shipped In", value: "36 hrs" },
+      ],
+      flowSteps: [
+        "Hero + Bundle Selector",
+        "Pre-filled WhatsApp Order",
+        "Google Sheets Lead Log",
+      ],
+    },
     accent: "cyan",
   },
   {
@@ -148,15 +197,51 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
       "High step-2 signup drop-off and broken data tables on tablet viewports.",
     outputShipped:
       "Responsive Tailwind UI refactor, inline step-2 validation, and clean GitHub PR.",
-    previewNote: "Example Sprint • GitHub PR + Staging Link",
+    previewNote: "Example Sprint • GitHub PR",
     demoUrl: "#", // <-- Replace with live staging PR / preview URL
     demoLabel: "Inspect Scope & Demo",
     stack: ["React", "TypeScript", "Tailwind CSS"],
     scopeHighlights: [
-      "Rebuilt 4 data-heavy tables with clean mobile card fallbacks",
-      "Added instant field validation and loading states on step 2",
-      "Shipped as a clean, reviewable PR with component tokens",
+      "Rebuilt 4 dense tables with responsive mobile card fallbacks",
+      "Added inline field validation and loading states on onboarding step 2",
+      "Shipped as a clean PR with reusable Tailwind component tokens",
     ],
+    timelineBreakdown: [
+      {
+        hour: "00h",
+        milestone: "Repo Access",
+        detail: "Cloned repo and reproduced tablet overflow & step-2 errors.",
+      },
+      {
+        hour: "18h",
+        milestone: "Component Refactor",
+        detail: "Replaced legacy table grid & wired inline form schema.",
+      },
+      {
+        hour: "36h",
+        milestone: "Cross-Viewport QA",
+        detail: "Verified 375px, 768px, and 1440px breakpoints + keyboard nav.",
+      },
+      {
+        hour: "44h",
+        milestone: "PR Merged",
+        detail: "Opened clean PR #142 with staging preview link.",
+      },
+    ],
+    previewMock: {
+      badge: "GitHub PR #142 • Staging Verified",
+      headline: "SaaS Analytics Workspace & 2-Step Onboarding Flow",
+      metrics: [
+        { label: "Breakpoints", value: "375–1440px" },
+        { label: "Components", value: "12 Typed" },
+        { label: "Shipped In", value: "44 hrs" },
+      ],
+      flowSteps: [
+        "Inline Step-2 Validation",
+        "Responsive Metric Cards",
+        "Clean GitHub PR",
+      ],
+    },
     accent: "violet",
   },
   {
@@ -169,15 +254,51 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
       "Manual copy-pasting of inbound DM leads into spreadsheets wasted 90 mins/day.",
     outputShipped:
       "Automated WhatsApp webhook + AI lead scorer syncing qualified leads to Notion & Slack.",
-    previewNote: "Example Sprint • Live Webhook + Runbook",
+    previewNote: "Example Sprint • Live Webhook",
     demoUrl: "#", // <-- Replace with Loom / workflow diagram URL
     demoLabel: "Inspect Scope & Demo",
     stack: ["Node.js Webhook", "LLM Classifier", "Notion & Slack API"],
     scopeHighlights: [
       "Captures name, budget & use-case automatically from inbound DMs",
-      "Tags high-intent leads with AI and pushes alerts to Slack",
-      "Includes retry guardrails and concise setup runbook",
+      "Scores intent with AI and triggers instant Slack alerts for hot leads",
+      "Includes error retry guardrails and concise setup runbook",
     ],
+    timelineBreakdown: [
+      {
+        hour: "00h",
+        milestone: "Webhook Spec",
+        detail: "Mapped WhatsApp trigger payload and Notion database fields.",
+      },
+      {
+        hour: "10h",
+        milestone: "AI Classifier",
+        detail: "Built structured JSON extraction + intent scoring prompt.",
+      },
+      {
+        hour: "22h",
+        milestone: "Sync & Alerts",
+        detail: "Connected Notion upsert + Slack notification blocks.",
+      },
+      {
+        hour: "28h",
+        milestone: "Live Deploy",
+        detail: "Tested end-to-end with sample payloads and handed over docs.",
+      },
+    ],
+    previewMock: {
+      badge: "Webhook Active • Automated Ops",
+      headline: "Inbound DM → AI Intent Score → Notion & Slack Alert",
+      metrics: [
+        { label: "Latency", value: "< 1.8s" },
+        { label: "Time Saved", value: "90m / day" },
+        { label: "Shipped In", value: "28 hrs" },
+      ],
+      flowSteps: [
+        "WhatsApp DM Trigger",
+        "LLM Budget & Intent Tag",
+        "Notion + Slack Sync",
+      ],
+    },
     accent: "amber",
   },
 ];
@@ -236,23 +357,23 @@ export const HOW_IT_WORKS_STEPS = [
     step: "01",
     title: "Drop Brief in Chat",
     description:
-      "Send text bullets, Figma links, voice notes, or a short screen recording on WhatsApp, Slack, or Linear. Zero discovery calls.",
+      "Send text bullets, Figma links, voice notes, or a short screen recording on WhatsApp, Slack, or Linear.",
     badgeClass:
       "bg-gradient-to-br from-cyan-400 to-blue-600 text-white border border-cyan-300/45 shadow-[0_8px_24px_-4px_rgba(34,211,238,0.45)]",
   },
   {
     step: "02",
-    title: "Built Async, Direct",
+    title: "Built Directly by Atharva",
     description:
-      "Your build is executed directly by Atharva (no agency handoffs) across IST, EU & US hours with crisp chat updates.",
+      "No agency handoffs—your build runs across IST, EU & US hours with concise text updates and pre-recorded walkthroughs.",
     badgeClass:
       "bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white border border-violet-300/45 shadow-[0_8px_24px_-4px_rgba(167,139,250,0.45)]",
   },
   {
     step: "03",
-    title: "Review & Iterate in 48h",
+    title: "Review & Sign Off",
     description:
-      "Test your live staging URL or pull request within 48 hours and request fast async revisions within scope until signed off.",
+      "Test your live staging URL or pull request and request fast revisions within scope until ready to launch.",
     badgeClass:
       "bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 border border-amber-200/60 shadow-[0_8px_24px_-4px_rgba(251,191,36,0.45)]",
   },
@@ -269,25 +390,25 @@ export function getComparisonRows(currency: Currency): ComparisonRow[] {
     {
       dimension: "Kickoff & Brief",
       oldWay: "Endless 45-min Zoom discovery calls & proposal delays",
-      shipChat: "Drop a 2-min text, voice note, or async video in chat",
+      shipChat: "Drop a 2-min text, voice note, or screen recording in chat",
     },
     {
       dimension: "Pricing",
       oldWay: "Hourly billing surprises & vague retainer estimates",
       shipChat:
         currency === "INR"
-          ? "Fixed flat pricing in INR (₹7,999 sprint / ₹24,999 mo) upfront"
-          : "Fixed flat pricing in USD ($149 sprint / $499 mo) upfront",
+          ? "Fixed upfront pricing in INR (₹7,999 sprint / ₹24,999 mo)"
+          : "Fixed upfront pricing in USD ($149 sprint / $499 mo)",
     },
     {
       dimension: "Ownership & Speed",
       oldWay: "Account manager handoffs & 2–4 week delays",
-      shipChat: "Direct execution on a 48-hour shipping cadence",
+      shipChat: "Direct build execution on a 48-hour shipping cadence",
     },
     {
       dimension: "Updates",
       oldWay: "Chasing status updates or sitting in weekly syncs",
-      shipChat: "Live staging links, clean PRs & short async walkthroughs",
+      shipChat: "Live staging links, clean PRs & short recorded walkthroughs",
     },
   ];
 }
@@ -320,10 +441,10 @@ export const PRICING_PLANS: PricingPlan[] = [
     bestFor:
       "Single landing page, urgent UI sprint, or one complete AI/workflow automation.",
     features: [
-      "1 focused 48-hour deliverable",
+      "1 focused deliverable shipped in 48 hours",
       "Up to 2 rounds of async revisions included",
       "Full Next.js / React source code handover",
-      "100% async via WhatsApp, Slack, or email — zero calls",
+      "WhatsApp, Slack, or email brief — zero meetings",
     ],
     ctaLabel: "Claim 48h Sprint",
     highlighted: false,
@@ -345,7 +466,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     features: [
       "Active backlog queue (1 focused task shipped at a time)",
       "Average 48-hour delivery per scoped task",
-      "Fast async revisions within active task scope (48h clock resets on major scope changes)",
+      "Fast revisions within active task scope (48h clock resets on major scope changes)",
       "Dedicated WhatsApp / Slack build channel",
       "Pause or cancel anytime",
     ],
@@ -363,7 +484,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "How do I share requirements without Zoom calls?",
     answer:
-      "Send whatever takes 2 minutes: bullet points, docs, Figma links, screenshots, voice notes, or a pre-recorded async Loom walkthrough via WhatsApp, Slack, or email. Any video walkthrough we send back is also pre-recorded—never a live call.",
+      "Send whatever takes 2 minutes: bullet points, docs, Figma links, screenshots, voice notes, or a pre-recorded Loom screen walkthrough via WhatsApp, Slack, or email. Any walkthrough we send back is also pre-recorded—never a live call.",
   },
   {
     question: "What happens if a task is bigger than 48 hours?",
@@ -373,7 +494,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "How do payments work?",
     answer:
-      "India (INR): Pay via UPI, Bank Transfer / NEFT, or Razorpay (₹7,999 sprint / ₹24,999/mo retainer). International (USD): Pay via Stripe, Wise, or international invoice/card ($149 sprint / $499/mo retainer).",
+      "Single 48h sprints are billed 100% upfront; monthly retainers use upfront monthly billing (pause or cancel anytime). India (INR): pay via UPI, NEFT/bank transfer, or Razorpay (₹7,999 sprint / ₹24,999/mo retainer). International (USD): pay via Stripe, Wise, or international invoice ($149 sprint / $499/mo retainer).",
   },
   {
     question: "How do async revisions work without breaking the 48h SLA?",

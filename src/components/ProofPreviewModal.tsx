@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ShippedProofExample } from "@/data/shipchat";
 import { ArrowRightIcon, BoltIcon, CheckIcon, CloseIcon } from "./Icons";
+
+type PreviewTabId = "preview" | "deliverables" | "timeline";
 
 interface ProofPreviewModalProps {
   example: ShippedProofExample | null;
@@ -16,6 +18,16 @@ export function ProofPreviewModal({
   onClose,
   onUseScope,
 }: ProofPreviewModalProps) {
+  const [activeTab, setActiveTab] = useState<PreviewTabId>("preview");
+  const [activeFlowStep, setActiveFlowStep] = useState(0);
+
+  useEffect(() => {
+    if (example) {
+      setActiveTab("preview");
+      setActiveFlowStep(0);
+    }
+  }, [example]);
+
   useEffect(() => {
     if (!example) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -24,6 +36,12 @@ export function ProofPreviewModal({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [example, onClose]);
+
+  const tabs: { id: PreviewTabId; label: string }[] = [
+    { id: "preview", label: "Visual / Flow Preview" },
+    { id: "deliverables", label: "Architecture & Deliverables" },
+    { id: "timeline", label: "Turnaround Breakdown" },
+  ];
 
   return (
     <AnimatePresence>
@@ -34,7 +52,7 @@ export function ProofPreviewModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#070514]/80 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#070514]/80 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-labelledby="proof-modal-title"
@@ -46,10 +64,11 @@ export function ProofPreviewModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ type: "spring", stiffness: 360, damping: 28 }}
-            className="relative w-[95vw] sm:w-full max-w-xl rounded-3xl p-[1.5px] bg-gradient-to-br from-cyan-400/60 via-violet-400/60 to-amber-200/60 shadow-[0_32px_90px_-14px_rgba(139,92,246,0.55)]"
+            className="relative w-[95vw] sm:w-full max-w-2xl rounded-3xl p-[1.5px] bg-gradient-to-br from-cyan-400/60 via-violet-400/60 to-amber-200/60 shadow-[0_32px_90px_-14px_rgba(139,92,246,0.55)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative rounded-[22px] bg-[#0B0D1E] p-5 sm:p-7 max-h-[90vh] overflow-y-auto">
+              {/* Header */}
               <div className="flex items-start justify-between gap-4 mb-5">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -63,7 +82,7 @@ export function ProofPreviewModal({
                   </div>
                   <h2
                     id="proof-modal-title"
-                    className="font-display text-xl sm:text-2xl font-bold text-white"
+                    className="font-display text-xl sm:text-2xl font-bold text-white break-words"
                   >
                     {example.title}
                   </h2>
@@ -80,76 +99,230 @@ export function ProofPreviewModal({
                 </button>
               </div>
 
-              <div className="space-y-4">
-                <div className="rounded-2xl border border-white/15 bg-[#121631] p-4 space-y-2.5 text-sm">
-                  <p className="text-slate-200 leading-relaxed break-words">
-                    <span className="text-amber-200 font-semibold">
-                      Problem Solved:{" "}
-                    </span>
-                    {example.problemSolved}
-                  </p>
-                  <p className="text-slate-200 leading-relaxed break-words">
-                    <span className="text-emerald-300 font-semibold">
-                      Output Shipped:{" "}
-                    </span>
-                    {example.outputShipped}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-2">
-                    Included Deliverables
-                  </p>
-                  <ul className="space-y-2">
-                    {example.scopeHighlights.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2.5 text-sm text-slate-100"
-                      >
-                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
-                          <CheckIcon className="w-3.5 h-3.5" />
-                        </span>
-                        <span className="break-words">{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  {example.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[11px] text-slate-200"
+              {/* Interactive Modal Tabs */}
+              <div
+                role="tablist"
+                aria-label="Sprint preview sections"
+                className="flex flex-wrap gap-1.5 rounded-2xl border border-white/15 bg-[#121631] p-1.5 mb-5"
+              >
+                {tabs.map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`relative z-10 flex-1 min-w-[140px] rounded-xl px-3 py-2 font-mono text-xs font-semibold transition-colors ${
+                        isActive
+                          ? "text-slate-950"
+                          : "text-slate-300 hover:text-white"
+                      }`}
                     >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+                      {isActive && (
+                        <motion.span
+                          layoutId="proof-modal-tab-pill"
+                          transition={{
+                            type: "spring",
+                            stiffness: 420,
+                            damping: 30,
+                          }}
+                          className="absolute inset-0 -z-10 rounded-xl bg-gradient-to-r from-amber-200 via-violet-200 to-cyan-200"
+                        />
+                      )}
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
 
-                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                  <button
-                    type="button"
-                    data-cursor="magnetic"
-                    onClick={() => onUseScope(example)}
-                    className="flex-1 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-200 via-violet-200 to-cyan-200 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_12px_30px_-6px_rgba(167,139,250,0.55)] hover:brightness-105 transition-all"
+              {/* Tab Content */}
+              <AnimatePresence mode="wait">
+                {activeTab === "preview" && (
+                  <motion.div
+                    key="tab-preview"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-4 mb-6"
                   >
-                    <span>Start Similar Sprint in Chat</span>
-                    <ArrowRightIcon className="w-4 h-4" />
-                  </button>
+                    {/* Simulated Interactive UI / Workflow Stage */}
+                    <div className="rounded-2xl border border-cyan-400/30 bg-gradient-to-br from-[#121631] via-[#151238] to-[#0B0D1E] p-4 sm:p-5 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+                        <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold text-emerald-300">
+                          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                          {example.previewMock.badge}
+                        </span>
+                        <span className="font-mono text-[11px] text-slate-400">
+                          Click flow steps below
+                        </span>
+                      </div>
 
-                  {example.demoUrl !== "#" && (
-                    <a
-                      href={example.demoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-cursor="magnetic"
-                      className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-5 py-3 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 transition-colors"
-                    >
-                      <span>Open Live Demo</span>
-                      <ArrowRightIcon className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                </div>
+                      <h3 className="font-display text-base sm:text-lg font-bold text-white">
+                        {example.previewMock.headline}
+                      </h3>
+
+                      <div className="grid grid-cols-3 gap-2.5">
+                        {example.previewMock.metrics.map((m) => (
+                          <div
+                            key={m.label}
+                            className="rounded-xl border border-white/10 bg-[#0B0D1E]/90 p-3 text-center"
+                          >
+                            <p className="font-display text-base sm:text-lg font-extrabold text-cyan-300">
+                              {m.value}
+                            </p>
+                            <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400 mt-0.5">
+                              {m.label}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Interactive Clickable Flow Nodes */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        {example.previewMock.flowSteps.map((step, idx) => {
+                          const selected = activeFlowStep === idx;
+                          return (
+                            <button
+                              key={step}
+                              type="button"
+                              onClick={() => setActiveFlowStep(idx)}
+                              className={`rounded-xl border px-3 py-2.5 text-left font-mono text-xs transition-all ${
+                                selected
+                                  ? "border-amber-200/60 bg-violet-500/25 text-white shadow-[0_0_20px_rgba(167,139,250,0.3)]"
+                                  : "border-white/10 bg-[#0B0D1E]/70 text-slate-300 hover:border-white/25"
+                              }`}
+                            >
+                              <span className="block text-[10px] text-amber-200 mb-0.5">
+                                Node 0{idx + 1}
+                              </span>
+                              <span className="font-semibold">{step}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="rounded-2xl border border-white/15 bg-[#121631] p-4 space-y-2 text-xs sm:text-sm">
+                      <p className="text-slate-200 leading-relaxed break-words">
+                        <span className="text-amber-200 font-semibold">
+                          Problem Solved:{" "}
+                        </span>
+                        {example.problemSolved}
+                      </p>
+                      <p className="text-slate-200 leading-relaxed break-words">
+                        <span className="text-emerald-300 font-semibold">
+                          Output Shipped:{" "}
+                        </span>
+                        {example.outputShipped}
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
+
+                {activeTab === "deliverables" && (
+                  <motion.div
+                    key="tab-deliverables"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-4 mb-6"
+                  >
+                    <div>
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-2.5">
+                        Included Architecture &amp; Deliverables
+                      </p>
+                      <ul className="space-y-2.5">
+                        {example.scopeHighlights.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-[#121631] p-3.5 text-sm text-slate-100"
+                          >
+                            <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
+                              <CheckIcon className="w-3.5 h-3.5" />
+                            </span>
+                            <span className="break-words">{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div>
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-2">
+                        Tech Stack
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {example.stack.map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded-full border border-cyan-400/35 bg-cyan-500/15 px-3 py-1 font-mono text-[11px] font-medium text-cyan-200"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+
+                {activeTab === "timeline" && (
+                  <motion.div
+                    key="tab-timeline"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-2.5 mb-6"
+                  >
+                    {example.timelineBreakdown.map((step) => (
+                      <div
+                        key={step.hour}
+                        className="flex items-start gap-3.5 rounded-xl border border-white/10 bg-[#121631] p-3.5"
+                      >
+                        <span className="shrink-0 rounded-lg border border-amber-300/40 bg-amber-400/15 px-2.5 py-1 font-mono text-xs font-bold text-amber-200">
+                          {step.hour}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-display text-sm font-bold text-white">
+                            {step.milestone}
+                          </p>
+                          <p className="text-xs sm:text-sm text-slate-300 mt-0.5 break-words">
+                            {step.detail}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Footer Actions */}
+              <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <button
+                  type="button"
+                  data-cursor="magnetic"
+                  onClick={() => onUseScope(example)}
+                  className="flex-1 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-200 via-violet-200 to-cyan-200 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_12px_30px_-6px_rgba(167,139,250,0.55)] hover:brightness-105 transition-all"
+                >
+                  <span>Start Similar Sprint via Chat</span>
+                  <ArrowRightIcon className="w-4 h-4" />
+                </button>
+
+                {example.demoUrl !== "#" && (
+                  <a
+                    href={example.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="magnetic"
+                    className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-5 py-3 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 transition-colors"
+                  >
+                    <span>Open Live Demo</span>
+                    <ArrowRightIcon className="w-3.5 h-3.5" />
+                  </a>
+                )}
               </div>
             </div>
           </motion.div>

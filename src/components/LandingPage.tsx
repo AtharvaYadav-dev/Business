@@ -89,15 +89,16 @@ function MetricDisplay({ metric }: { metric: MetricItem }) {
 const SPRING_HOVER = { type: "spring" as const, stiffness: 340, damping: 24 };
 
 const NAV_LINKS = [
-  { href: "#how-it-works", label: "How It Works" },
-  { href: "#what-we-ship", label: "What We Ship" },
-  { href: "#pricing", label: "Pricing" },
-  { href: "#faq", label: "FAQ" },
+  { href: "#what-we-ship", id: "what-we-ship", label: "What We Ship" },
+  { href: "#how-it-works", id: "how-it-works", label: "How It Works" },
+  { href: "#pricing", id: "pricing", label: "Pricing" },
+  { href: "#faq", id: "faq", label: "FAQ" },
 ];
 
 export function LandingPage() {
   const [currency, setCurrency] = useState<Currency>("INR");
   const [activeFilter, setActiveFilter] = useState<ServiceFilterId>("all");
+  const [activeSection, setActiveSection] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalPlan, setModalPlan] = useState<PlanId>("sprint");
@@ -112,6 +113,53 @@ export function LandingPage() {
     damping: 30,
     restDelta: 0.001,
   });
+
+  // Sync active section highlight and prevent stale URL hashes while scrolling
+  useEffect(() => {
+    const sectionIds = ["what-we-ship", "how-it-works", "pricing", "faq"];
+
+    const handleScroll = () => {
+      const offset = 150;
+      let current = "";
+
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top;
+        if (top <= offset) {
+          current = id;
+        }
+      }
+
+      setActiveSection((prev) => {
+        if (prev !== current) {
+          const nextUrl = current ? `#${current}` : window.location.pathname;
+          if (window.location.hash !== (current ? `#${current}` : "")) {
+            window.history.replaceState(null, "", nextUrl);
+          }
+        }
+        return current;
+      });
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const scrollToSection = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    sectionId: string
+  ) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      setActiveSection(sectionId);
+      window.history.replaceState(null, "", `#${sectionId}`);
+    }
+  };
 
   const openModal = (options?: {
     plan?: PlanId;
@@ -131,6 +179,8 @@ export function LandingPage() {
     const el = document.getElementById("what-we-ship");
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
+      setActiveSection("what-we-ship");
+      window.history.replaceState(null, "", "#what-we-ship");
     }
   };
 
@@ -179,6 +229,12 @@ export function LandingPage() {
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8 h-16">
             <a
               href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                setActiveSection("");
+                window.history.replaceState(null, "", window.location.pathname);
+              }}
               data-cursor="magnetic"
               className="inline-flex shrink-0 items-center gap-2 font-display font-bold tracking-tight text-white whitespace-nowrap"
             >
@@ -190,16 +246,24 @@ export function LandingPage() {
               aria-label="Primary navigation"
               className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-200"
             >
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  data-cursor="magnetic"
-                  className="hover:text-white transition-colors whitespace-nowrap"
-                >
-                  {link.label}
-                </a>
-              ))}
+              {NAV_LINKS.map((link) => {
+                const isActive = activeSection === link.id;
+                return (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={(e) => scrollToSection(e, link.id)}
+                    data-cursor="magnetic"
+                    className={`transition-colors whitespace-nowrap ${
+                      isActive
+                        ? "text-cyan-300 font-semibold"
+                        : "text-slate-200 hover:text-white"
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
             </nav>
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
@@ -271,8 +335,12 @@ export function LandingPage() {
                       <a
                         key={link.href}
                         href={link.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex min-h-[44px] items-center rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-medium text-slate-100 hover:bg-white/10 hover:text-white transition-colors"
+                        onClick={(e) => scrollToSection(e, link.id)}
+                        className={`flex min-h-[44px] items-center rounded-xl border px-4 text-sm font-medium transition-colors ${
+                          activeSection === link.id
+                            ? "border-cyan-400/50 bg-cyan-500/15 text-cyan-200"
+                            : "border-white/10 bg-white/5 text-slate-100 hover:bg-white/10 hover:text-white"
+                        }`}
                       >
                         {link.label}
                       </a>
@@ -365,6 +433,7 @@ export function LandingPage() {
 
                   <motion.a
                     href="#how-it-works"
+                    onClick={(e) => scrollToSection(e, "how-it-works")}
                     data-cursor="magnetic"
                     whileHover={{ y: -3, scale: 1.02 }}
                     whileTap={{ scale: 0.97 }}
@@ -474,6 +543,7 @@ export function LandingPage() {
               <div className="hidden md:flex items-center gap-2 pr-1">
                 <a
                   href="#how-it-works"
+                  onClick={(e) => scrollToSection(e, "how-it-works")}
                   data-cursor="magnetic"
                   className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/20 px-3.5 py-1 font-mono text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/30 transition-colors whitespace-nowrap"
                 >
@@ -578,10 +648,10 @@ export function LandingPage() {
             <div className="mt-10">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <p className="font-mono text-xs uppercase tracking-wider text-amber-200">
-                  Example 48h Sprint Scopes
+                  Example Sprint Scopes
                 </p>
                 <span className="font-mono text-[11px] text-slate-300">
-                  Click any card to inspect deliverables &amp; demo preview
+                  Inspect UI/flow preview, deliverables &amp; turnaround
                 </span>
               </div>
 
@@ -817,16 +887,26 @@ export function LandingPage() {
                 <p className="font-mono text-xs uppercase tracking-wider text-cyan-300 mb-2">
                   Transparent {currency} Pricing
                 </p>
-                <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-white">
-                  {currency === "INR"
-                    ? "Fixed upfront pricing in INR (₹)"
-                    : "Fixed upfront pricing in USD ($)"}
-                </h2>
-                <p className="mt-2.5 text-sm sm:text-base text-slate-300">
-                  {currency === "INR"
-                    ? "Pay seamlessly via UPI, Bank Transfer / NEFT, or Razorpay — zero hourly surprises."
-                    : "Pay seamlessly via Stripe, Wise, or international invoice/card — zero hourly surprises."}
-                </p>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={`pricing-header-${currency}`}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18 }}
+                  >
+                    <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-white">
+                      {currency === "INR"
+                        ? "Fixed upfront pricing in INR (₹)"
+                        : "Fixed upfront pricing in USD ($)"}
+                    </h2>
+                    <p className="mt-2.5 text-sm sm:text-base text-slate-300">
+                      {currency === "INR"
+                        ? "100% upfront per sprint or monthly pass via UPI, NEFT, or Razorpay."
+                        : "100% upfront per sprint or monthly pass via Stripe, Wise, or international card."}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
               <div className="flex items-center gap-3 self-start sm:self-auto">
@@ -1077,6 +1157,7 @@ export function LandingPage() {
                   <li key={link.href}>
                     <a
                       href={link.href}
+                      onClick={(e) => scrollToSection(e, link.id)}
                       data-cursor="magnetic"
                       className="inline-flex min-h-[36px] items-center text-slate-200 hover:text-white transition-colors"
                     >

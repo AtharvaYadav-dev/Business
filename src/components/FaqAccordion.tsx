@@ -6,8 +6,8 @@ import { FAQ_ITEMS } from "@/data/shipchat";
 import { ChevronDownIcon } from "./Icons";
 
 export function FaqAccordion() {
-  // Default key buyer objections open: Payments (2), Async Revisions & 48h SLA (3), Exclusions (4)
-  const [openIndices, setOpenIndices] = useState<number[]>([2, 3, 4]);
+  // Default all key buyer objections expanded so requirements, >48h milestones, payment terms, revisions & exclusions are immediately visible
+  const [openIndices, setOpenIndices] = useState<number[]>([0, 1, 2, 3, 4]);
 
   const handleToggle = (index: number) => {
     setOpenIndices((prev) =>
