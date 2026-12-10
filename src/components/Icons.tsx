@@ -288,3 +288,22 @@ export function SparklesIcon({ className = "w-4 h-4" }: { className?: string }) 
     </svg>
   );
 }
+
+export function MenuIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M3.5 5.5H16.5M3.5 10H16.5M3.5 14.5H16.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

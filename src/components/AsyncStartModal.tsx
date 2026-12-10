@@ -120,7 +120,7 @@ export function AsyncStartModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070514]/80 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#070514]/80 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-labelledby="async-modal-title"
@@ -132,10 +132,10 @@ export function AsyncStartModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ type: "spring", stiffness: 360, damping: 28 }}
-            className="relative w-full max-w-lg rounded-3xl p-[1.5px] bg-gradient-to-br from-amber-200/60 via-violet-400/60 to-cyan-400/60 shadow-[0_32px_90px_-14px_rgba(139,92,246,0.55)]"
+            className="relative w-[95vw] sm:w-full max-w-lg rounded-3xl p-[1.5px] bg-gradient-to-br from-amber-200/60 via-violet-400/60 to-cyan-400/60 shadow-[0_32px_90px_-14px_rgba(139,92,246,0.55)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative rounded-[22px] bg-[#140F30]/95 p-6 sm:p-7 backdrop-blur-2xl max-h-[90vh] overflow-y-auto">
+            <div className="relative rounded-[22px] bg-[#140F30]/95 p-5 sm:p-7 backdrop-blur-2xl max-h-[90vh] overflow-y-auto">
               <div className="flex items-start justify-between gap-4 mb-5">
                 <div>
                   <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-0.5 font-mono text-[11px] font-medium text-emerald-200 mb-2">
@@ -158,7 +158,7 @@ export function AsyncStartModal({
                   data-cursor="magnetic"
                   onClick={onClose}
                   aria-label="Close modal"
-                  className="rounded-xl p-1.5 text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl p-1.5 text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
                 >
                   <CloseIcon className="w-5 h-5" />
                 </button>
@@ -179,7 +179,7 @@ export function AsyncStartModal({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Aarav / Alex"
-                      className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                      className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
                     />
                   </div>
 
@@ -196,7 +196,7 @@ export function AsyncStartModal({
                       value={contact}
                       onChange={(e) => setContact(e.target.value)}
                       placeholder="+91 98... or you@company.com"
-                      className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                      className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
                     />
                   </div>
                 </div>
@@ -215,7 +215,7 @@ export function AsyncStartModal({
                       onChange={(e) =>
                         setTaskType(e.target.value as TaskCategoryId)
                       }
-                      className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                      className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-base sm:text-sm text-white focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
                     >
                       {TASK_OPTIONS.map((opt) => (
                         <option key={opt.id} value={opt.id}>
@@ -236,7 +236,7 @@ export function AsyncStartModal({
                       id="intake-plan"
                       value={plan}
                       onChange={(e) => setPlan(e.target.value as PlanId)}
-                      className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                      className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-base sm:text-sm text-white focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
                     >
                       {PRICING_PLANS.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -260,7 +260,7 @@ export function AsyncStartModal({
                     value={brief}
                     onChange={(e) => setBrief(e.target.value)}
                     placeholder="e.g. Need a Next.js landing page for our SaaS waitlist with Razorpay checkout and mobile polish..."
-                    className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 resize-none"
+                    className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 resize-none"
                   />
                 </div>
 

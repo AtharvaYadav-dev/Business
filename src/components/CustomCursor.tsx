@@ -28,26 +28,29 @@ export function CustomCursor() {
   const ringY = useSpring(ringTargetY, { stiffness: 250, damping: 24, mass: 0.45 });
 
   useEffect(() => {
-    const finePointer = window.matchMedia("(pointer: fine)");
+    const fineDesktop = window.matchMedia(
+      "(pointer: fine) and (hover: hover) and (min-width: 1024px)"
+    );
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const updateAvailability = () => {
-      const shouldEnable = finePointer.matches && !reducedMotion.matches;
+      const shouldEnable = fineDesktop.matches && !reducedMotion.matches;
       setEnabled(shouldEnable);
       if (shouldEnable) {
         document.body.classList.add("shipchat-custom-cursor");
       } else {
         document.body.classList.remove("shipchat-custom-cursor");
+        setVisible(false);
       }
     };
 
     updateAvailability();
-    finePointer.addEventListener("change", updateAvailability);
+    fineDesktop.addEventListener("change", updateAvailability);
     reducedMotion.addEventListener("change", updateAvailability);
 
     return () => {
       document.body.classList.remove("shipchat-custom-cursor");
-      finePointer.removeEventListener("change", updateAvailability);
+      fineDesktop.removeEventListener("change", updateAvailability);
       reducedMotion.removeEventListener("change", updateAvailability);
     };
   }, []);
@@ -83,7 +86,6 @@ export function CustomCursor() {
         const rect = cursorEl.getBoundingClientRect();
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
-        // Gentle magnetic pull capped so wide elements stay smooth
         const pullX = Math.max(-18, Math.min(18, (centerX - e.clientX) * 0.32));
         const pullY = Math.max(-14, Math.min(14, (centerY - e.clientY) * 0.32));
         ringTargetX.set(e.clientX + pullX);

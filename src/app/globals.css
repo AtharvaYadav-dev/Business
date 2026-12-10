@@ -7,12 +7,15 @@
     scroll-behavior: smooth;
     background-color: #0d0a1e;
     color: #f8fafc;
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   body {
     background-color: #0d0a1e;
     color: #f8fafc;
-    overflow-x: hidden;
+    max-width: 100%;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -23,12 +26,21 @@
   }
 }
 
-/* Custom cursor hiding only on fine pointer desktops when active */
-@media (pointer: fine) {
+/* Custom cursor hiding strictly on fine-pointer desktop devices (>= 1024px) */
+@media (pointer: fine) and (hover: hover) and (min-width: 1024px) {
   body.shipchat-custom-cursor,
   body.shipchat-custom-cursor * {
     cursor: none !important;
   }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .bg-cosmic-mesh {
