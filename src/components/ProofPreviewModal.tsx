@@ -2,21 +2,27 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ShippedProofExample } from "@/data/shipchat";
+import {
+  buildWhatsAppBriefUrl,
+  Currency,
+  ShippedProofExample,
+} from "@/data/shipchat";
 import { ArrowRightIcon, BoltIcon, CheckIcon, CloseIcon } from "./Icons";
 
 type PreviewTabId = "preview" | "deliverables" | "timeline";
 
 interface ProofPreviewModalProps {
   example: ShippedProofExample | null;
+  currency: Currency;
   onClose: () => void;
-  onUseScope: (example: ShippedProofExample) => void;
+  onOpenCustomModal: (example: ShippedProofExample) => void;
 }
 
 export function ProofPreviewModal({
   example,
+  currency,
   onClose,
-  onUseScope,
+  onOpenCustomModal,
 }: ProofPreviewModalProps) {
   const [activeTab, setActiveTab] = useState<PreviewTabId>("preview");
   const [activeFlowStep, setActiveFlowStep] = useState(0);
@@ -39,9 +45,18 @@ export function ProofPreviewModal({
 
   const tabs: { id: PreviewTabId; label: string }[] = [
     { id: "preview", label: "Visual / Flow Preview" },
-    { id: "deliverables", label: "Architecture & Deliverables" },
+    { id: "deliverables", label: "Deliverables & Scope" },
     { id: "timeline", label: "Turnaround Breakdown" },
   ];
+
+  const directWhatsAppHref = example
+    ? buildWhatsAppBriefUrl({
+        currency,
+        plan: "sprint",
+        taskLabel: example.title,
+        brief: `Looking for a sprint similar to "${example.title}" (${example.outputShipped})`,
+      })
+    : "#";
 
   return (
     <AnimatePresence>
@@ -148,15 +163,14 @@ export function ProofPreviewModal({
                     transition={{ duration: 0.2 }}
                     className="space-y-4 mb-6"
                   >
-                    {/* Simulated Interactive UI / Workflow Stage */}
                     <div className="rounded-2xl border border-cyan-400/30 bg-gradient-to-br from-[#121631] via-[#151238] to-[#0B0D1E] p-4 sm:p-5 space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
                         <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold text-emerald-300">
                           <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
                           {example.previewMock.badge}
                         </span>
-                        <span className="font-mono text-[11px] text-slate-400">
-                          Click flow steps below
+                        <span className="font-mono text-[11px] text-slate-300">
+                          Sample Loom &amp; Staging Walkthrough
                         </span>
                       </div>
 
@@ -180,7 +194,7 @@ export function ProofPreviewModal({
                         ))}
                       </div>
 
-                      {/* Interactive Clickable Flow Nodes */}
+                      {/* Interactive Flow Nodes */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         {example.previewMock.flowSteps.map((step, idx) => {
                           const selected = activeFlowStep === idx;
@@ -196,12 +210,40 @@ export function ProofPreviewModal({
                               }`}
                             >
                               <span className="block text-[10px] text-amber-200 mb-0.5">
-                                Node 0{idx + 1}
+                                Step 0{idx + 1}
                               </span>
                               <span className="font-semibold">{step}</span>
                             </button>
                           );
                         })}
+                      </div>
+
+                      {/* Sample Staging / Loom Walkthrough Bar */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0B0D1E]/85 px-3.5 py-2.5 text-xs">
+                        <span className="font-mono text-slate-300">
+                          Walkthrough:{" "}
+                          <span className="text-white">
+                            Pre-recorded Loom + Vercel staging preview
+                          </span>
+                        </span>
+                        {example.walkthroughUrl !== "#" ? (
+                          <a
+                            href={example.walkthroughUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-mono font-semibold text-cyan-300 hover:text-cyan-200"
+                          >
+                            Watch Sample →
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab("timeline")}
+                            className="font-mono font-semibold text-amber-200 hover:text-amber-100"
+                          >
+                            View 48h Log →
+                          </button>
+                        )}
                       </div>
                     </div>
 
@@ -233,7 +275,7 @@ export function ProofPreviewModal({
                   >
                     <div>
                       <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-2.5">
-                        Included Architecture &amp; Deliverables
+                        Exact Sprint Deliverables ({example.turnaround})
                       </p>
                       <ul className="space-y-2.5">
                         {example.scopeHighlights.map((item) => (
@@ -248,6 +290,13 @@ export function ProofPreviewModal({
                           </li>
                         ))}
                       </ul>
+                    </div>
+
+                    <div className="rounded-xl border border-rose-400/25 bg-rose-500/10 p-3.5 text-xs text-rose-100">
+                      <span className="font-mono font-bold uppercase tracking-wider text-rose-200 block mb-1">
+                        Scope Boundary
+                      </span>
+                      <span className="break-words">{example.scopeBoundary}</span>
                     </div>
 
                     <div>
@@ -300,29 +349,26 @@ export function ProofPreviewModal({
               </AnimatePresence>
 
               {/* Footer Actions */}
-              <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <a
+                  href={directWhatsAppHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="magnetic"
+                  className="flex-1 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-200 via-violet-200 to-cyan-200 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_12px_30px_-6px_rgba(167,139,250,0.55)] hover:brightness-105 transition-all"
+                >
+                  <span>Start This Sprint via Chat →</span>
+                </a>
+
                 <button
                   type="button"
                   data-cursor="magnetic"
-                  onClick={() => onUseScope(example)}
-                  className="flex-1 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-200 via-violet-200 to-cyan-200 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_12px_30px_-6px_rgba(167,139,250,0.55)] hover:brightness-105 transition-all"
+                  onClick={() => onOpenCustomModal(example)}
+                  className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-xs font-semibold text-slate-200 hover:bg-white/10 transition-colors"
                 >
-                  <span>Start Similar Sprint via Chat</span>
-                  <ArrowRightIcon className="w-4 h-4" />
+                  <span>Customize Brief</span>
+                  <ArrowRightIcon className="w-3.5 h-3.5" />
                 </button>
-
-                {example.demoUrl !== "#" && (
-                  <a
-                    href={example.demoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor="magnetic"
-                    className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-5 py-3 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 transition-colors"
-                  >
-                    <span>Open Live Demo</span>
-                    <ArrowRightIcon className="w-3.5 h-3.5" />
-                  </a>
-                )}
               </div>
             </div>
           </motion.div>

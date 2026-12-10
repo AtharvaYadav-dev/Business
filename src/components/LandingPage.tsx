@@ -114,37 +114,71 @@ export function LandingPage() {
     restDelta: 0.001,
   });
 
-  // Sync active section highlight and prevent stale URL hashes while scrolling
+  // Lightweight IntersectionObserver scroll-spy syncing active nav & URL hash
   useEffect(() => {
-    const sectionIds = ["what-we-ship", "how-it-works", "pricing", "faq"];
+    const trackedIds = [
+      "hero",
+      "what-we-ship",
+      "how-it-works",
+      "pricing",
+      "faq",
+      "site-footer",
+    ];
+    const navSectionIds = new Set([
+      "what-we-ship",
+      "how-it-works",
+      "pricing",
+      "faq",
+    ]);
+    const visibleRatios = new Map<string, number>();
 
-    const handleScroll = () => {
-      const offset = 150;
-      let current = "";
-
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const top = el.getBoundingClientRect().top;
-        if (top <= offset) {
-          current = id;
-        }
-      }
-
-      setActiveSection((prev) => {
-        if (prev !== current) {
-          const nextUrl = current ? `#${current}` : window.location.pathname;
-          if (window.location.hash !== (current ? `#${current}` : "")) {
-            window.history.replaceState(null, "", nextUrl);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visibleRatios.set(entry.target.id, entry.intersectionRatio);
+          } else {
+            visibleRatios.delete(entry.target.id);
           }
         }
-        return current;
-      });
-    };
 
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+        if (visibleRatios.size === 0) return;
+
+        // Pick the currently most-centered/visible tracked block
+        let bestId = "";
+        let bestRatio = -1;
+        visibleRatios.forEach((ratio, id) => {
+          if (ratio >= bestRatio) {
+            bestRatio = ratio;
+            bestId = id;
+          }
+        });
+
+        const nextSection = navSectionIds.has(bestId) ? bestId : "";
+        setActiveSection((prev) => {
+          if (prev !== nextSection) {
+            const targetUrl = nextSection
+              ? `#${nextSection}`
+              : window.location.pathname;
+            if (window.location.hash !== (nextSection ? `#${nextSection}` : "")) {
+              window.history.replaceState(null, "", targetUrl);
+            }
+          }
+          return nextSection;
+        });
+      },
+      {
+        rootMargin: "-30% 0px -45% 0px",
+        threshold: [0, 0.15, 0.35, 0.6],
+      }
+    );
+
+    for (const id of trackedIds) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+
+    return () => observer.disconnect();
   }, []);
 
   const scrollToSection = (
@@ -366,7 +400,10 @@ export function LandingPage() {
 
         <main className="relative z-10">
           {/* 2. Hero Section */}
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-14 sm:pb-16">
+          <section
+            id="hero"
+            className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-14 sm:pb-16"
+          >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div className="lg:col-span-6 min-w-0">
                 <motion.div
@@ -1044,7 +1081,7 @@ export function LandingPage() {
           </section>
 
           {/* 7. Bottom CTA Banner */}
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10">
+          <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-8 pb-4">
             <motion.div
               initial={{ opacity: 0, y: 22 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -1111,7 +1148,7 @@ export function LandingPage() {
           {/* 8. FAQ Accordion */}
           <section
             id="faq"
-            className="scroll-mt-24 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12 sm:py-20"
+            className="scroll-mt-24 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12 md:py-16"
           >
             <motion.div
               initial={{ opacity: 0, y: 18 }}
@@ -1133,8 +1170,11 @@ export function LandingPage() {
         </main>
 
         {/* Responsive 4-Column Footer */}
-        <footer className="relative z-10 border-t border-white/10 bg-[#0A0718]/90 backdrop-blur-xl">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs sm:text-sm text-slate-300">
+        <footer
+          id="site-footer"
+          className="relative z-10 border-t border-white/10 bg-[#0A0718]/90 backdrop-blur-xl"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8 md:py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs sm:text-sm text-slate-300">
             <div className="space-y-2.5">
               <span className="inline-flex items-center gap-2 font-display text-base font-bold text-white">
                 <ShipChatLogo className="w-6 h-6" />
@@ -1178,25 +1218,25 @@ export function LandingPage() {
               </p>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
                 Direct Async Contact
               </p>
               {/* Configured in src/data/shipchat.ts (format: 91XXXXXXXXXX & email) */}
-              <div className="flex flex-col items-start gap-1 font-semibold">
+              <div className="flex flex-col items-start gap-2.5 font-semibold">
                 <a
                   href={directWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="magnetic"
-                  className="inline-flex min-h-[38px] items-center text-cyan-300 hover:text-cyan-200 transition-colors"
+                  className="inline-flex py-1 items-center text-cyan-300 hover:text-cyan-200 transition-colors"
                 >
                   WhatsApp Brief Template →
                 </a>
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
                   data-cursor="magnetic"
-                  className="inline-flex min-h-[38px] items-center text-amber-200 hover:text-amber-100 transition-colors break-all"
+                  className="inline-flex py-1 items-center text-amber-200 hover:text-amber-100 transition-colors break-all"
                 >
                   {CONTACT_EMAIL}
                 </a>
@@ -1208,8 +1248,9 @@ export function LandingPage() {
         {/* Interactive Scope & Demo Preview Modal */}
         <ProofPreviewModal
           example={previewExample}
+          currency={currency}
           onClose={() => setPreviewExample(null)}
-          onUseScope={(example) =>
+          onOpenCustomModal={(example) =>
             openModal({
               plan: "sprint",
               taskType: example.filterKey,

@@ -112,11 +112,13 @@ export interface ShippedProofExample {
   outputShipped: string;
   previewNote: string;
   /**
-   * Replace demoUrl with your live Vercel / GitHub preview URL when ready.
+   * Replace demoUrl / walkthroughUrl with your live Vercel / Loom URLs when ready.
    * Keep "#" if using the built-in interactive scope preview modal.
    */
   demoUrl: string;
+  walkthroughUrl: string;
   demoLabel: string;
+  scopeBoundary: string;
   stack: string[];
   scopeHighlights: string[];
   timelineBreakdown: TimelineMilestone[];
@@ -142,7 +144,10 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
       "Custom Next.js landing page with instant WhatsApp order capture and mobile speed polish.",
     previewNote: "Example Sprint • Staging Repo",
     demoUrl: "#", // <-- Replace with live Vercel preview URL
+    walkthroughUrl: "#", // <-- Replace with pre-recorded Loom walkthrough URL
     demoLabel: "Inspect Scope & Demo",
+    scopeBoundary:
+      "Covers 1 focused launch page + WhatsApp lead webhook; excludes multi-page e-commerce catalogs or custom ERP backends.",
     stack: ["Next.js 14", "Tailwind CSS", "WhatsApp Webhook"],
     scopeHighlights: [
       "Conversion-focused hero + social proof + bundle selector",
@@ -199,7 +204,10 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
       "Responsive Tailwind UI refactor, inline step-2 validation, and clean GitHub PR.",
     previewNote: "Example Sprint • GitHub PR",
     demoUrl: "#", // <-- Replace with live staging PR / preview URL
+    walkthroughUrl: "#", // <-- Replace with pre-recorded Loom walkthrough URL
     demoLabel: "Inspect Scope & Demo",
+    scopeBoundary:
+      "Covers 1 scoped frontend/UI module PR; excludes backend database migrations or multi-week full-app rewrites.",
     stack: ["React", "TypeScript", "Tailwind CSS"],
     scopeHighlights: [
       "Rebuilt 4 dense tables with responsive mobile card fallbacks",
@@ -256,7 +264,10 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
       "Automated WhatsApp webhook + AI lead scorer syncing qualified leads to Notion & Slack.",
     previewNote: "Example Sprint • Live Webhook",
     demoUrl: "#", // <-- Replace with Loom / workflow diagram URL
+    walkthroughUrl: "#", // <-- Replace with pre-recorded Loom walkthrough URL
     demoLabel: "Inspect Scope & Demo",
+    scopeBoundary:
+      "Covers 1 end-to-end automation pipeline + runbook; excludes custom enterprise ERP integrations or third-party API fees.",
     stack: ["Node.js Webhook", "LLM Classifier", "Notion & Slack API"],
     scopeHighlights: [
       "Captures name, budget & use-case automatically from inbound DMs",
@@ -494,7 +505,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "How do payments work?",
     answer:
-      "Single 48h sprints are billed 100% upfront; monthly retainers use upfront monthly billing (pause or cancel anytime). India (INR): pay via UPI, NEFT/bank transfer, or Razorpay (₹7,999 sprint / ₹24,999/mo retainer). International (USD): pay via Stripe, Wise, or international invoice ($149 sprint / $499/mo retainer).",
+      "100% upfront for single 48h sprints, or upfront monthly billing for retainers. India (INR): UPI, NEFT/bank transfer, or Razorpay (₹7,999 sprint / ₹24,999/mo retainer). International (USD): Stripe, Wise, or international invoice ($149 sprint / $499/mo retainer). Active task scope is locked once started (major scope changes or >48h tasks split into clear milestones), with no refunds once build work begins—pause or cancel anytime for future retainer cycles.",
   },
   {
     question: "How do async revisions work without breaking the 48h SLA?",
