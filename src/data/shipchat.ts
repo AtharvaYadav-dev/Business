@@ -90,8 +90,8 @@ export const SERVICE_SHOWCASE_CARDS: ServiceShowcaseCard[] = [
     accent: "emerald",
     deliverables: [
       "1 active task at a time from your backlog",
-      "Dedicated WhatsApp / Slack channel with Atharva",
-      "Fast async revisions in scope • Pause anytime",
+      "Dedicated WhatsApp / Slack build channel",
+      "Fast revisions in scope • Pause anytime",
     ],
   },
 ];
@@ -105,6 +105,14 @@ export interface ShippedProofExample {
   problemSolved: string;
   outputShipped: string;
   previewNote: string;
+  /**
+   * Replace demoUrl with your live Vercel / GitHub preview URL when ready.
+   * Keep "#" if using the built-in interactive scope preview modal.
+   */
+  demoUrl: string;
+  demoLabel: string;
+  stack: string[];
+  scopeHighlights: string[];
   accent: "cyan" | "violet" | "amber";
 }
 
@@ -118,8 +126,16 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
     problemSolved:
       "Slow legacy template was hurting mobile paid-ad conversion rates.",
     outputShipped:
-      "Custom Next.js landing page, WhatsApp order capture & pre-recorded async Loom walkthrough.",
+      "Custom Next.js landing page with instant WhatsApp order capture and mobile speed polish.",
     previewNote: "Example Sprint • Staging Repo + Vercel Preview",
+    demoUrl: "#", // <-- Replace with live Vercel preview URL (e.g. "https://demo-d2c.vercel.app")
+    demoLabel: "Inspect Scope & Demo",
+    stack: ["Next.js 14", "Tailwind CSS", "WhatsApp Webhook"],
+    scopeHighlights: [
+      "Hero + comparison grid optimized for mobile ad traffic",
+      "Sticky checkout / WhatsApp order trigger under 1.2s LCP",
+      "Async handover video + Vercel-ready Git repository",
+    ],
     accent: "cyan",
   },
   {
@@ -131,8 +147,16 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
     problemSolved:
       "High step-2 signup drop-off and broken data tables on tablet viewports.",
     outputShipped:
-      "Responsive Tailwind UI refactor, clean PR #142, and pre-recorded async Loom walkthrough.",
+      "Responsive Tailwind UI refactor, inline step-2 validation, and clean GitHub PR.",
     previewNote: "Example Sprint • GitHub PR + Staging Link",
+    demoUrl: "#", // <-- Replace with live staging PR / preview URL
+    demoLabel: "Inspect Scope & Demo",
+    stack: ["React", "TypeScript", "Tailwind CSS"],
+    scopeHighlights: [
+      "Rebuilt 4 data-heavy tables with clean mobile card fallbacks",
+      "Added instant field validation and loading states on step 2",
+      "Shipped as a clean, reviewable PR with component tokens",
+    ],
     accent: "violet",
   },
   {
@@ -142,10 +166,18 @@ export const SHIPPED_PROOF_EXAMPLES: ShippedProofExample[] = [
     title: "WhatsApp + AI Lead Triage Pipeline",
     turnaround: "28h",
     problemSolved:
-      "Founder spent 90 mins/day manually sorting DM leads into spreadsheets.",
+      "Manual copy-pasting of inbound DM leads into spreadsheets wasted 90 mins/day.",
     outputShipped:
-      "Automated WhatsApp webhook + AI lead scorer syncing qualified leads straight to Notion & Slack.",
+      "Automated WhatsApp webhook + AI lead scorer syncing qualified leads to Notion & Slack.",
     previewNote: "Example Sprint • Live Webhook + Runbook",
+    demoUrl: "#", // <-- Replace with Loom / workflow diagram URL
+    demoLabel: "Inspect Scope & Demo",
+    stack: ["Node.js Webhook", "LLM Classifier", "Notion & Slack API"],
+    scopeHighlights: [
+      "Captures name, budget & use-case automatically from inbound DMs",
+      "Tags high-intent leads with AI and pushes alerts to Slack",
+      "Includes retry guardrails and concise setup runbook",
+    ],
     accent: "amber",
   },
 ];
@@ -162,7 +194,7 @@ export interface MetricItem {
   numericTarget?: number;
   suffix?: string;
   label: string;
-  accentClass: string;
+  colorClass: string;
 }
 
 export function getStatsMetrics(currency: Currency): MetricItem[] {
@@ -172,26 +204,29 @@ export function getStatsMetrics(currency: Currency): MetricItem[] {
       numericTarget: 48,
       suffix: "h",
       label: "Avg. Delivery",
-      accentClass: "from-cyan-300 to-sky-400",
+      colorClass: "text-cyan-300",
     },
     {
       value: "0",
       numericTarget: 0,
       suffix: "",
       label: "Sales Calls",
-      accentClass: "from-amber-200 to-orange-300",
+      colorClass: "text-amber-200",
     },
     {
       value: currency === "INR" ? "₹7,999" : "$149",
-      label: currency === "INR" ? "Starting Sprint (INR)" : "Starting Sprint (USD)",
-      accentClass: "from-violet-300 to-fuchsia-300",
+      label:
+        currency === "INR"
+          ? "Starting Sprint (INR)"
+          : "Starting Sprint (USD)",
+      colorClass: "text-white",
     },
     {
       value: "100%",
       numericTarget: 100,
       suffix: "%",
       label: "Async Chat & Loom",
-      accentClass: "from-emerald-300 to-teal-300",
+      colorClass: "text-emerald-300",
     },
   ];
 }
@@ -201,22 +236,25 @@ export const HOW_IT_WORKS_STEPS = [
     step: "01",
     title: "Drop Brief in Chat",
     description:
-      "Send text bullets, Figma links, voice notes, or a pre-recorded async Loom on WhatsApp, Slack, or Linear. Zero discovery calls.",
-    gradient: "from-cyan-400 to-blue-500",
+      "Send text bullets, Figma links, voice notes, or a short screen recording on WhatsApp, Slack, or Linear. Zero discovery calls.",
+    badgeClass:
+      "bg-gradient-to-br from-cyan-400 to-blue-600 text-white border border-cyan-300/45 shadow-[0_8px_24px_-4px_rgba(34,211,238,0.45)]",
   },
   {
     step: "02",
-    title: "I Build & Ship Async",
+    title: "Built Async, Direct",
     description:
-      "Direct async execution by Atharva (atharva9131@gmail.com) across IST, EU & US hours with daily text and pre-recorded Loom updates.",
-    gradient: "from-violet-400 to-fuchsia-400",
+      "Your build is executed directly by Atharva (no agency handoffs) across IST, EU & US hours with crisp chat updates.",
+    badgeClass:
+      "bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white border border-violet-300/45 shadow-[0_8px_24px_-4px_rgba(167,139,250,0.45)]",
   },
   {
     step: "03",
     title: "Review & Iterate in 48h",
     description:
       "Test your live staging URL or pull request within 48 hours and request fast async revisions within scope until signed off.",
-    gradient: "from-amber-300 to-orange-400",
+    badgeClass:
+      "bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 border border-amber-200/60 shadow-[0_8px_24px_-4px_rgba(251,191,36,0.45)]",
   },
 ];
 
@@ -231,7 +269,7 @@ export function getComparisonRows(currency: Currency): ComparisonRow[] {
     {
       dimension: "Kickoff & Brief",
       oldWay: "Endless 45-min Zoom discovery calls & proposal delays",
-      shipChat: "Drop a 2-min text, voice note, or pre-recorded Loom in chat",
+      shipChat: "Drop a 2-min text, voice note, or async video in chat",
     },
     {
       dimension: "Pricing",
@@ -244,12 +282,12 @@ export function getComparisonRows(currency: Currency): ComparisonRow[] {
     {
       dimension: "Ownership & Speed",
       oldWay: "Account manager handoffs & 2–4 week delays",
-      shipChat: "Direct build by Atharva on a 48-hour shipping cadence",
+      shipChat: "Direct execution on a 48-hour shipping cadence",
     },
     {
       dimension: "Updates",
       oldWay: "Chasing status updates or sitting in weekly syncs",
-      shipChat: "Live staging links, clean PRs & pre-recorded async Looms",
+      shipChat: "Live staging links, clean PRs & short async walkthroughs",
     },
   ];
 }
@@ -285,7 +323,7 @@ export const PRICING_PLANS: PricingPlan[] = [
       "1 focused 48-hour deliverable",
       "Up to 2 rounds of async revisions included",
       "Full Next.js / React source code handover",
-      "Direct async execution by Atharva — zero live calls",
+      "100% async via WhatsApp, Slack, or email — zero calls",
     ],
     ctaLabel: "Claim 48h Sprint",
     highlighted: false,
@@ -308,7 +346,7 @@ export const PRICING_PLANS: PricingPlan[] = [
       "Active backlog queue (1 focused task shipped at a time)",
       "Average 48-hour delivery per scoped task",
       "Fast async revisions within active task scope (48h clock resets on major scope changes)",
-      "Dedicated WhatsApp / Slack build channel with Atharva",
+      "Dedicated WhatsApp / Slack build channel",
       "Pause or cancel anytime",
     ],
     ctaLabel: "Start Monthly Pass",
@@ -321,37 +359,33 @@ export interface FaqItem {
   answer: string;
 }
 
-export function getFaqItems(currency: Currency): FaqItem[] {
-  return [
-    {
-      question: "How do I share requirements without Zoom calls?",
-      answer:
-        "Send whatever takes you 2 minutes: text bullets, docs, Figma links, screenshots, voice notes, or a pre-recorded async Loom screen walkthrough via WhatsApp, Slack, or email. Any Loom we send back is also pre-recorded—never a live call.",
-    },
-    {
-      question: "What happens if a task is bigger than 48 hours?",
-      answer:
-        "I split larger builds into clear 48-hour milestones before starting. You receive working, reviewable progress on a live staging link or pull request every 2 days instead of waiting weeks.",
-    },
-    {
-      question: "How do payments work?",
-      answer:
-        currency === "INR"
-          ? "For Indian founders paying in INR: pay seamlessly via UPI, NEFT/IMPS bank transfer, or Razorpay before kickoff (₹7,999 per 48h sprint or ₹24,999/mo retainer)."
-          : "For international founders paying in USD: pay seamlessly via Stripe, Wise, or PayPal before kickoff ($149 per 48h sprint or $499/mo retainer).",
-    },
-    {
-      question: "How do async revisions work without breaking the 48h SLA?",
-      answer:
-        "The 48-Hour Rapid Sprint includes up to 2 rounds of async revisions. The Async Growth Retainer includes fast async revisions within the active task scope (the 48h clock resets only on major scope changes).",
-    },
-    {
-      question: "What is excluded from 48-hour sprints?",
-      answer:
-        "To keep turnaround fast, multi-month custom ERP backends, native iOS/Android App Store publishing, and live phone or video calls are excluded.",
-    },
-  ];
-}
+export const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: "How do I share requirements without Zoom calls?",
+    answer:
+      "Send whatever takes 2 minutes: bullet points, docs, Figma links, screenshots, voice notes, or a pre-recorded async Loom walkthrough via WhatsApp, Slack, or email. Any video walkthrough we send back is also pre-recorded—never a live call.",
+  },
+  {
+    question: "What happens if a task is bigger than 48 hours?",
+    answer:
+      "We split larger builds into clear 48-hour milestones before starting. You receive working, reviewable progress on a live staging link or pull request every 2 days instead of waiting weeks.",
+  },
+  {
+    question: "How do payments work?",
+    answer:
+      "India (INR): Pay via UPI, Bank Transfer / NEFT, or Razorpay (₹7,999 sprint / ₹24,999/mo retainer). International (USD): Pay via Stripe, Wise, or international invoice/card ($149 sprint / $499/mo retainer).",
+  },
+  {
+    question: "How do async revisions work without breaking the 48h SLA?",
+    answer:
+      "The 48-Hour Rapid Sprint includes up to 2 rounds of async revisions. The Async Growth Retainer includes fast async revisions within the active task scope (the 48h clock resets only on major scope changes).",
+  },
+  {
+    question: "What is excluded from 48-hour sprints?",
+    answer:
+      "To keep turnaround fast, multi-month custom ERP backends, native iOS/Android App Store publishing, and live phone or video calls are excluded.",
+  },
+];
 
 export function buildWhatsAppBriefUrl(params: {
   currency: Currency;

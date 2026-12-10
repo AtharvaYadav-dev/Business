@@ -2,13 +2,12 @@
 
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Currency, getFaqItems } from "@/data/shipchat";
+import { FAQ_ITEMS } from "@/data/shipchat";
 import { ChevronDownIcon } from "./Icons";
 
-export function FaqAccordion({ currency }: { currency: Currency }) {
-  // Default key buyer objection FAQs open (requirements, >48h milestones, payments)
-  const [openIndices, setOpenIndices] = useState<number[]>([0, 1, 2]);
-  const items = getFaqItems(currency);
+export function FaqAccordion() {
+  // Default key buyer objections open: Payments (2), Async Revisions & 48h SLA (3), Exclusions (4)
+  const [openIndices, setOpenIndices] = useState<number[]>([2, 3, 4]);
 
   const handleToggle = (index: number) => {
     setOpenIndices((prev) =>
@@ -18,7 +17,7 @@ export function FaqAccordion({ currency }: { currency: Currency }) {
 
   return (
     <div className="space-y-3">
-      {items.map((item, idx) => {
+      {FAQ_ITEMS.map((item, idx) => {
         const isOpen = openIndices.includes(idx);
         const panelId = `faq-panel-${idx}`;
         const buttonId = `faq-button-${idx}`;

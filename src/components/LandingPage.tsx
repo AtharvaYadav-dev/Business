@@ -23,6 +23,7 @@ import {
   SERVICE_SHOWCASE_CARDS,
   ServiceFilterId,
   SHIPPED_PROOF_EXAMPLES,
+  ShippedProofExample,
   TaskCategoryId,
 } from "@/data/shipchat";
 import { AsyncStartModal } from "./AsyncStartModal";
@@ -42,6 +43,7 @@ import {
   SparklesIcon,
   XIcon,
 } from "./Icons";
+import { ProofPreviewModal } from "./ProofPreviewModal";
 
 function MetricDisplay({ metric }: { metric: MetricItem }) {
   const ref = useRef<HTMLSpanElement | null>(null);
@@ -59,14 +61,15 @@ function MetricDisplay({ metric }: { metric: MetricItem }) {
     }
 
     let frame = 0;
-    const totalFrames = 26;
+    const totalFrames = 24;
+    const startVal = Math.round(target * 0.4);
     const interval = setInterval(() => {
       frame += 1;
       const progress = Math.min(frame / totalFrames, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplayNum(Math.round(target * eased));
+      setDisplayNum(Math.round(startVal + (target - startVal) * eased));
       if (frame >= totalFrames) clearInterval(interval);
-    }, 24);
+    }, 22);
 
     return () => clearInterval(interval);
   }, [inView, metric.numericTarget]);
@@ -74,7 +77,7 @@ function MetricDisplay({ metric }: { metric: MetricItem }) {
   return (
     <span
       ref={ref}
-      className={`font-display text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r ${metric.accentClass} bg-clip-text text-transparent tabular-nums`}
+      className={`block font-display text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums ${metric.colorClass}`}
     >
       {metric.numericTarget !== undefined
         ? `${displayNum}${metric.suffix ?? ""}`
@@ -100,6 +103,8 @@ export function LandingPage() {
   const [modalPlan, setModalPlan] = useState<PlanId>("sprint");
   const [modalTaskType, setModalTaskType] = useState<TaskCategoryId>("web");
   const [modalBrief, setModalBrief] = useState("");
+  const [previewExample, setPreviewExample] =
+    useState<ShippedProofExample | null>(null);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -114,6 +119,7 @@ export function LandingPage() {
     brief?: string;
   }) => {
     setMobileMenuOpen(false);
+    setPreviewExample(null);
     setModalPlan(options?.plan ?? "sprint");
     setModalTaskType(options?.taskType ?? "web");
     setModalBrief(options?.brief ?? "");
@@ -159,7 +165,7 @@ export function LandingPage() {
           className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-gradient-to-r from-cyan-400 via-violet-400 to-amber-300 shadow-[0_0_16px_rgba(167,139,250,0.75)]"
         />
 
-        {/* Toned-down Cosmic Mesh & Star-Grid Background (opacity-45 so Hero text & cards pop) */}
+        {/* Toned-down Cosmic Mesh & Star-Grid Background */}
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 overflow-hidden"
@@ -197,7 +203,6 @@ export function LandingPage() {
             </nav>
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-              {/* Inline Currency Toggle on md+; inside mobile drawer below md */}
               <div className="hidden md:block">
                 <CurrencyToggle
                   currency={currency}
@@ -247,7 +252,6 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Mobile / Tablet Navigation Drawer */}
           <AnimatePresence>
             {mobileMenuOpen && (
               <motion.div
@@ -296,7 +300,6 @@ export function LandingPage() {
           {/* 2. Hero Section */}
           <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-14 sm:pb-16">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              {/* Left Hero Copy */}
               <div className="lg:col-span-6 min-w-0">
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
@@ -331,10 +334,10 @@ export function LandingPage() {
                   transition={{ duration: 0.5, delay: 0.16 }}
                   className="mt-5 text-base sm:text-lg text-slate-200 leading-relaxed max-w-xl"
                 >
-                  Direct async execution by Atharva for busy founders in India
-                  and globally (US/UK/EU). Drop your brief on WhatsApp, Slack,
-                  or Linear—get production-ready landing pages, UI sprints, and
-                  AI automations at fixed upfront pricing.
+                  Direct async execution for busy founders in India and
+                  globally (US/UK/EU). Drop your brief on WhatsApp, Slack, or
+                  Linear—get production-ready landing pages, UI sprints, and AI
+                  automations at fixed upfront pricing.
                 </motion.p>
 
                 <motion.div
@@ -418,7 +421,6 @@ export function LandingPage() {
                 </motion.div>
               </div>
 
-              {/* Right High-Contrast 3D Cosmic Stage */}
               <motion.div
                 initial={{ opacity: 0, y: 22, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -429,7 +431,7 @@ export function LandingPage() {
               </motion.div>
             </div>
 
-            {/* Floating Pill-Shaped Quick Filter & SLA Bar Below Hero */}
+            {/* Floating Pill-Shaped Quick Filter & SLA Bar */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -482,7 +484,7 @@ export function LandingPage() {
             </motion.div>
           </section>
 
-          {/* 3. What We Ship (4-Card Services Grid + Concrete Proof Examples) */}
+          {/* 3. What We Ship (4-Card Services Grid + Interactive Proof Examples) */}
           <section
             id="what-we-ship"
             className="scroll-mt-24 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16"
@@ -535,28 +537,28 @@ export function LandingPage() {
                       brief: `Target task (${card.title}): `,
                     })
                   }
-                  className="group rounded-3xl border border-white/15 bg-[#0B0D1E]/90 p-5 sm:p-6 text-left flex flex-col justify-between shadow-xl backdrop-blur-xl transition-all hover:border-white/30 hover:shadow-[0_26px_64px_-14px_rgba(139,92,246,0.42)]"
+                  className="group min-w-0 rounded-3xl border border-white/15 bg-[#0B0D1E]/95 p-5 sm:p-6 text-left flex flex-col justify-between shadow-xl backdrop-blur-xl transition-all hover:border-white/30 hover:shadow-[0_26px_64px_-14px_rgba(139,92,246,0.42)]"
                 >
-                  <div>
-                    <div className="flex items-center justify-between mb-5">
+                  <div className="min-w-0">
+                    <div className="flex items-center justify-between gap-2 mb-5">
                       <Service3DBadgeIcon accent={card.accent} />
-                      <span className="rounded-full border border-emerald-400/45 bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
+                      <span className="shrink-0 rounded-full border border-emerald-400/45 bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
                         {card.turnaroundTag}
                       </span>
                     </div>
 
-                    <h3 className="font-display text-lg font-bold text-white mb-2">
+                    <h3 className="font-display text-lg font-bold text-white mb-2 break-words">
                       {card.title}
                     </h3>
-                    <p className="text-sm text-slate-200 leading-relaxed mb-4">
+                    <p className="text-sm text-slate-200 leading-relaxed mb-4 break-words">
                       {card.summary}
                     </p>
 
                     <ul className="space-y-1.5 text-xs text-slate-300 mb-6">
                       {card.deliverables.map((item) => (
-                        <li key={item} className="flex items-start gap-2">
+                        <li key={item} className="flex items-start gap-2 min-w-0">
                           <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300" />
-                          <span>{item}</span>
+                          <span className="break-words">{item}</span>
                         </li>
                       ))}
                     </ul>
@@ -572,14 +574,14 @@ export function LandingPage() {
               ))}
             </div>
 
-            {/* Concrete Proof / Shipped Sprint Examples */}
+            {/* Concrete Proof / Interactive Example Sprints */}
             <div className="mt-10">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <p className="font-mono text-xs uppercase tracking-wider text-amber-200">
-                  Recent 48h Sprint Proof Examples
+                  Example 48h Sprint Scopes
                 </p>
                 <span className="font-mono text-[11px] text-slate-300">
-                  All walkthroughs delivered via pre-recorded async Loom
+                  Click any card to inspect deliverables &amp; demo preview
                 </span>
               </div>
 
@@ -592,29 +594,29 @@ export function LandingPage() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: "some" }}
                     transition={{ duration: 0.35, delay: idx * 0.05 }}
-                    className="rounded-2xl border border-white/15 bg-[#0B0D1E]/95 p-5 shadow-xl flex flex-col justify-between"
+                    className="min-w-0 rounded-2xl border border-white/15 bg-[#0B0D1E] p-5 sm:p-6 shadow-xl flex flex-col justify-between"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <span className="font-mono text-[11px] text-cyan-300">
+                        <span className="font-mono text-[11px] text-cyan-300 break-words">
                           {example.categoryLabel}
                         </span>
-                        <span className="rounded-full border border-emerald-400/45 bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
+                        <span className="shrink-0 rounded-full border border-emerald-400/45 bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
                           Shipped in {example.turnaround}
                         </span>
                       </div>
 
-                      <h3 className="font-display text-base font-bold text-white mb-2">
+                      <h3 className="font-display text-base font-bold text-white mb-2.5 break-words">
                         {example.title}
                       </h3>
 
-                      <p className="text-xs text-slate-300 leading-relaxed mb-2">
+                      <p className="text-xs sm:text-[13px] text-slate-300 leading-relaxed mb-2 break-words">
                         <span className="text-white font-semibold">
                           Problem:{" "}
                         </span>
                         {example.problemSolved}
                       </p>
-                      <p className="text-xs text-slate-200 leading-relaxed">
+                      <p className="text-xs sm:text-[13px] text-slate-200 leading-relaxed break-words">
                         <span className="text-emerald-300 font-semibold">
                           Output:{" "}
                         </span>
@@ -626,20 +628,17 @@ export function LandingPage() {
                       <span className="font-mono text-[10px] text-slate-400">
                         {example.previewNote}
                       </span>
-                      <button
-                        type="button"
-                        data-cursor="magnetic"
-                        onClick={() =>
-                          openModal({
-                            plan: "sprint",
-                            taskType: example.filterKey,
-                            brief: `Similar to "${example.title}" — ${example.outputShipped}`,
-                          })
-                        }
-                        className="font-mono text-xs font-semibold text-amber-200 hover:text-amber-100 transition-colors"
-                      >
-                        Request similar →
-                      </button>
+
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          data-cursor="magnetic"
+                          onClick={() => setPreviewExample(example)}
+                          className="font-mono text-xs font-semibold text-cyan-300 hover:text-cyan-200 transition-colors whitespace-nowrap"
+                        >
+                          {example.demoLabel} →
+                        </button>
+                      </div>
                     </div>
                   </motion.div>
                 ))}
@@ -647,11 +646,11 @@ export function LandingPage() {
             </div>
 
             {/* Clear "What's Not Included" Guardrail Strip */}
-            <div className="mt-6 rounded-2xl border border-rose-400/25 bg-[#0B0D1E]/90 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-2.5 text-xs sm:text-sm text-slate-200">
+            <div className="mt-6 rounded-2xl border border-rose-400/25 bg-[#0B0D1E]/95 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-2.5 text-xs sm:text-sm text-slate-200">
               <span className="self-start sm:self-auto shrink-0 rounded-full border border-rose-400/40 bg-rose-500/20 px-3 py-0.5 font-mono text-[11px] font-semibold text-rose-200">
                 What&apos;s Not Included
               </span>
-              <span>
+              <span className="break-words">
                 Multi-month custom backend ERP systems, native iOS/Android App
                 Store publishing, and live phone or video calls are excluded to
                 protect our 48-hour delivery speed.
@@ -659,19 +658,19 @@ export function LandingPage() {
             </div>
           </section>
 
-          {/* 4. Stats & Async Proof Strip */}
+          {/* 4. Stats & Async Proof Strip (High-Contrast Solid Surface) */}
           <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.45 }}
-              className="rounded-3xl border border-white/15 bg-[#0B0D1E]/90 px-5 sm:px-6 py-7 sm:py-8 shadow-2xl grid grid-cols-2 sm:grid-cols-4 gap-6 text-center"
+              className="rounded-3xl border border-white/20 bg-[#0B0D1E] px-5 sm:px-6 py-7 sm:py-8 shadow-2xl grid grid-cols-2 sm:grid-cols-4 gap-6 text-center"
             >
               {statsMetrics.map((metric) => (
-                <div key={metric.label} className="space-y-1">
+                <div key={metric.label} className="space-y-1.5 min-w-0">
                   <MetricDisplay metric={metric} />
-                  <p className="font-mono text-[11px] sm:text-xs uppercase tracking-wider text-slate-200">
+                  <p className="font-mono text-[11px] sm:text-xs uppercase tracking-wider text-slate-200 break-words">
                     {metric.label}
                   </p>
                 </div>
@@ -692,14 +691,14 @@ export function LandingPage() {
               className="max-w-2xl mb-10"
             >
               <p className="font-mono text-xs uppercase tracking-wider text-amber-200 mb-2">
-                Async Workflow • Direct by Atharva
+                Async Workflow
               </p>
               <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-white">
                 How it works—zero meetings required
               </h2>
             </motion.div>
 
-            {/* 3-Step Flow */}
+            {/* 3-Step Flow (High-Contrast 01, 02, 03 Badges) */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
               {HOW_IT_WORKS_STEPS.map((item, idx) => (
                 <motion.div
@@ -709,18 +708,18 @@ export function LandingPage() {
                   viewport={{ once: true, amount: "some" }}
                   transition={{ duration: 0.4, delay: idx * 0.08 }}
                   whileHover={{ y: -5, scale: 1.015 }}
-                  className="rounded-3xl border border-white/15 bg-[#0B0D1E]/90 p-5 sm:p-6 shadow-xl flex flex-col justify-between"
+                  className="min-w-0 rounded-3xl border border-white/15 bg-[#0B0D1E] p-5 sm:p-6 shadow-xl flex flex-col justify-between"
                 >
                   <div>
                     <span
-                      className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br ${item.gradient} font-mono text-sm font-bold text-slate-950 mb-4 shadow-lg`}
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl font-mono text-sm font-extrabold mb-4 ${item.badgeClass}`}
                     >
                       {item.step}
                     </span>
                     <h3 className="font-display text-lg font-bold text-white mb-2">
                       {item.title}
                     </h3>
-                    <p className="text-sm text-slate-200 leading-relaxed">
+                    <p className="text-sm text-slate-200 leading-relaxed break-words">
                       {item.description}
                     </p>
                   </div>
@@ -735,7 +734,7 @@ export function LandingPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: "some" }}
                 transition={{ duration: 0.45 }}
-                className="rounded-3xl border border-rose-400/25 bg-[#0B0D1E]/90 p-5 sm:p-7 shadow-xl"
+                className="min-w-0 rounded-3xl border border-rose-400/25 bg-[#0B0D1E] p-5 sm:p-7 shadow-xl"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-white/10">
                   <h3 className="font-display text-lg font-bold text-white">
@@ -751,11 +750,11 @@ export function LandingPage() {
                       <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-500/20 text-rose-300">
                         <XIcon className="w-3.5 h-3.5" />
                       </span>
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
                           {row.dimension}
                         </p>
-                        <p className="text-sm text-slate-200 mt-0.5">
+                        <p className="text-sm text-slate-200 mt-0.5 break-words">
                           {row.oldWay}
                         </p>
                       </div>
@@ -769,9 +768,9 @@ export function LandingPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: "some" }}
                 transition={{ duration: 0.45, delay: 0.08 }}
-                className="rounded-3xl p-[1.5px] bg-gradient-to-br from-amber-200/55 via-violet-400/60 to-cyan-400/60 shadow-[0_24px_60px_-14px_rgba(139,92,246,0.35)]"
+                className="min-w-0 rounded-3xl p-[1.5px] bg-gradient-to-br from-amber-200/55 via-violet-400/60 to-cyan-400/60 shadow-[0_24px_60px_-14px_rgba(139,92,246,0.35)]"
               >
-                <div className="h-full rounded-[22px] bg-[#0B0D1E]/95 p-5 sm:p-7">
+                <div className="h-full rounded-[22px] bg-[#0B0D1E] p-5 sm:p-7">
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-white/15">
                     <h3 className="font-display text-lg font-bold text-white">
                       ShipChat Studio
@@ -786,11 +785,11 @@ export function LandingPage() {
                         <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/25 text-emerald-300">
                           <CheckIcon className="w-3.5 h-3.5" />
                         </span>
-                        <div>
+                        <div className="min-w-0">
                           <p className="font-mono text-[11px] uppercase tracking-wider text-cyan-300">
                             {row.dimension}
                           </p>
-                          <p className="text-sm text-white mt-0.5">
+                          <p className="text-sm text-white mt-0.5 break-words">
                             {row.shipChat}
                           </p>
                         </div>
@@ -802,7 +801,7 @@ export function LandingPage() {
             </div>
           </section>
 
-          {/* 6. Pricing Cards (Global Currency Synced) */}
+          {/* 6. Pricing Cards (Dynamic Currency Heading & Subtext) */}
           <section
             id="pricing"
             className="scroll-mt-24 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-20"
@@ -823,6 +822,11 @@ export function LandingPage() {
                     ? "Fixed upfront pricing in INR (₹)"
                     : "Fixed upfront pricing in USD ($)"}
                 </h2>
+                <p className="mt-2.5 text-sm sm:text-base text-slate-300">
+                  {currency === "INR"
+                    ? "Pay seamlessly via UPI, Bank Transfer / NEFT, or Razorpay — zero hourly surprises."
+                    : "Pay seamlessly via Stripe, Wise, or international invoice/card — zero hourly surprises."}
+                </p>
               </div>
 
               <div className="flex items-center gap-3 self-start sm:self-auto">
@@ -853,13 +857,13 @@ export function LandingPage() {
                     whileHover={{ y: -6, scale: 1.015 }}
                     className={
                       isHighlighted
-                        ? "relative rounded-3xl p-[2px] bg-gradient-to-br from-amber-200 via-violet-400 to-cyan-300 shadow-[0_28px_75px_-16px_rgba(167,139,250,0.52)]"
-                        : "rounded-3xl border border-white/15 bg-[#0B0D1E]/95 shadow-2xl transition-all hover:border-white/30"
+                        ? "relative min-w-0 rounded-3xl p-[2px] bg-gradient-to-br from-amber-200 via-violet-400 to-cyan-300 shadow-[0_28px_75px_-16px_rgba(167,139,250,0.52)]"
+                        : "min-w-0 rounded-3xl border border-white/15 bg-[#0B0D1E] shadow-2xl transition-all hover:border-white/30"
                     }
                   >
                     <div
                       className={`h-full rounded-[22px] p-5 sm:p-8 flex flex-col justify-between ${
-                        isHighlighted ? "bg-[#0B0D1E]/95" : ""
+                        isHighlighted ? "bg-[#0B0D1E]" : ""
                       }`}
                     >
                       <div>
@@ -902,7 +906,7 @@ export function LandingPage() {
                           </span>
                         </div>
 
-                        <p className="text-sm text-slate-200 leading-relaxed pb-6 mb-6 border-b border-white/15">
+                        <p className="text-sm text-slate-200 leading-relaxed pb-6 mb-6 border-b border-white/15 break-words">
                           <span className="text-white font-semibold">
                             Best for:{" "}
                           </span>
@@ -924,7 +928,7 @@ export function LandingPage() {
                               >
                                 <CheckIcon className="w-3.5 h-3.5" />
                               </span>
-                              <span>{feature}</span>
+                              <span className="break-words">{feature}</span>
                             </li>
                           ))}
                         </ul>
@@ -968,7 +972,7 @@ export function LandingPage() {
               transition={{ duration: 0.5 }}
               className="relative overflow-hidden rounded-[26px] sm:rounded-[30px] p-[1.5px] bg-gradient-to-r from-violet-400/60 via-amber-200/50 to-cyan-400/60 shadow-[0_28px_80px_-16px_rgba(139,92,246,0.45)]"
             >
-              <div className="relative overflow-hidden rounded-[25px] sm:rounded-[29px] bg-[#0B0D1E]/95 px-5 py-10 sm:px-14 sm:py-16 text-center">
+              <div className="relative overflow-hidden rounded-[25px] sm:rounded-[29px] bg-[#0B0D1E] px-5 py-10 sm:px-14 sm:py-16 text-center">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-24 left-1/4 h-56 w-56 sm:h-72 sm:w-72 rounded-full bg-violet-500/20 opacity-45 blur-[90px]"
@@ -1005,7 +1009,6 @@ export function LandingPage() {
                       <span>Get in Touch via Chat →</span>
                     </motion.button>
 
-                    {/* Opens pre-filled WhatsApp brief template for 919326392373 */}
                     <motion.a
                       href={directWhatsAppUrl}
                       target="_blank"
@@ -1045,7 +1048,7 @@ export function LandingPage() {
               </h2>
             </motion.div>
 
-            <FaqAccordion currency={currency} />
+            <FaqAccordion />
           </section>
         </main>
 
@@ -1058,8 +1061,7 @@ export function LandingPage() {
                 ShipChat
               </span>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Direct async execution by Atharva — 100% zero-meeting
-                engineering &amp; automation studio.
+                Zero-meeting productized web &amp; automation studio.
               </p>
               <p className="text-xs text-slate-400">
                 © {new Date().getFullYear()} ShipChat Studio.
@@ -1121,6 +1123,19 @@ export function LandingPage() {
             </div>
           </div>
         </footer>
+
+        {/* Interactive Scope & Demo Preview Modal */}
+        <ProofPreviewModal
+          example={previewExample}
+          onClose={() => setPreviewExample(null)}
+          onUseScope={(example) =>
+            openModal({
+              plan: "sprint",
+              taskType: example.filterKey,
+              brief: `Similar to "${example.title}" — ${example.outputShipped}`,
+            })
+          }
+        />
 
         {/* Direct Async Start Modal */}
         <AsyncStartModal
