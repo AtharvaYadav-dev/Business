@@ -18,7 +18,7 @@ export function CurrencyToggle({
   layoutId = "currency-pill",
 }: CurrencyToggleProps) {
   const paddingClass =
-    size === "sm" ? "px-3 py-1 text-xs" : "px-4 py-1.5 text-xs sm:text-sm";
+    size === "sm" ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-xs sm:text-sm";
 
   const options: { id: Currency; label: string }[] = [
     { id: "INR", label: "INR ₹" },
@@ -29,29 +29,30 @@ export function CurrencyToggle({
     <div
       role="group"
       aria-label="Select pricing currency"
-      className="relative inline-flex items-center rounded-xl border border-slate-700/60 bg-[#0D1021]/90 p-1 shadow-inner backdrop-blur-md"
+      className="relative inline-flex items-center rounded-2xl border border-violet-200/80 bg-white/90 p-1 shadow-[0_8px_24px_-6px_rgba(139,92,246,0.2)] backdrop-blur-md"
     >
       {options.map((opt) => {
         const isActive = currency === opt.id;
         return (
-          <button
+          <motion.button
             key={opt.id}
             type="button"
+            whileTap={{ scale: 0.96 }}
             onClick={() => onChange(opt.id)}
             aria-pressed={isActive}
-            className={`relative z-10 ${paddingClass} rounded-lg font-mono font-medium transition-colors duration-150 ${
-              isActive ? "text-slate-950" : "text-slate-400 hover:text-slate-100"
+            className={`relative z-10 ${paddingClass} rounded-xl font-mono font-semibold transition-colors duration-150 ${
+              isActive ? "text-white" : "text-slate-600 hover:text-slate-950"
             }`}
           >
             {isActive && (
               <motion.span
                 layoutId={layoutId}
-                transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                className="absolute inset-0 -z-10 rounded-lg bg-gradient-to-r from-cyan-400 via-emerald-400 to-teal-300 shadow-[0_0_18px_rgba(16,185,129,0.4)]"
+                transition={{ type: "spring", stiffness: 450, damping: 30 }}
+                className="absolute inset-0 -z-10 rounded-xl bg-gradient-to-r from-cyan-500 via-violet-600 to-pink-500 shadow-[0_6px_18px_-4px_rgba(124,58,237,0.55)]"
               />
             )}
             {opt.label}
-          </button>
+          </motion.button>
         );
       })}
     </div>

@@ -115,7 +115,7 @@ export function AsyncStartModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03040A]/80 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-labelledby="async-modal-title"
@@ -123,27 +123,27 @@ export function AsyncStartModal({
         >
           <motion.div
             key="async-modal-card"
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
+            initial={{ opacity: 0, scale: 0.94, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ type: "spring", stiffness: 360, damping: 28 }}
-            className="relative w-full max-w-lg rounded-2xl p-[1px] bg-gradient-to-br from-cyan-500/50 via-violet-500/40 to-pink-500/50 shadow-[0_0_60px_rgba(139,92,246,0.22)]"
+            className="relative w-full max-w-lg rounded-3xl p-[2px] bg-gradient-to-br from-cyan-400 via-violet-500 to-pink-500 shadow-[0_32px_90px_-12px_rgba(139,92,246,0.45)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative rounded-2xl bg-[#0D1021] p-6 sm:p-7 max-h-[90vh] overflow-y-auto">
+            <div className="relative rounded-[22px] bg-white p-6 sm:p-7 max-h-[90vh] overflow-y-auto">
               <div className="flex items-start justify-between gap-4 mb-5">
                 <div>
-                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300 mb-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 mb-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     Zero Calls • 48-Hr Turnaround
                   </div>
                   <h2
                     id="async-modal-title"
-                    className="font-display text-xl font-semibold text-white"
+                    className="font-display text-xl font-bold text-[#0F1021]"
                   >
                     Drop Your Brief in Chat
                   </h2>
-                  <p className="text-sm text-slate-400 mt-1">
+                  <p className="text-sm text-slate-600 mt-1">
                     Takes 60 seconds. Generates a pre-filled WhatsApp brief—no
                     Zoom link required.
                   </p>
@@ -152,7 +152,7 @@ export function AsyncStartModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Close modal"
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
+                  className="rounded-xl p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
                 >
                   <CloseIcon className="w-5 h-5" />
                 </button>
@@ -163,7 +163,7 @@ export function AsyncStartModal({
                   <div>
                     <label
                       htmlFor="intake-name"
-                      className="block text-xs font-medium text-slate-300 mb-1.5"
+                      className="block text-xs font-semibold text-slate-700 mb-1.5"
                     >
                       Your Name
                     </label>
@@ -173,14 +173,14 @@ export function AsyncStartModal({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Aarav / Alex"
-                      className="w-full rounded-xl border border-slate-800 bg-[#070812] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:border-cyan-400/70 focus:outline-none focus:ring-1 focus:ring-cyan-400/40"
+                      className="w-full rounded-xl border border-slate-200 bg-[#FAF8FF] px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="intake-contact"
-                      className="block text-xs font-medium text-slate-300 mb-1.5"
+                      className="block text-xs font-semibold text-slate-700 mb-1.5"
                     >
                       Email or WhatsApp
                     </label>
@@ -190,7 +190,7 @@ export function AsyncStartModal({
                       value={contact}
                       onChange={(e) => setContact(e.target.value)}
                       placeholder="+91 98... or you@company.com"
-                      className="w-full rounded-xl border border-slate-800 bg-[#070812] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:border-cyan-400/70 focus:outline-none focus:ring-1 focus:ring-cyan-400/40"
+                      className="w-full rounded-xl border border-slate-200 bg-[#FAF8FF] px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20"
                     />
                   </div>
                 </div>
@@ -199,7 +199,7 @@ export function AsyncStartModal({
                   <div>
                     <label
                       htmlFor="intake-task-type"
-                      className="block text-xs font-medium text-slate-300 mb-1.5"
+                      className="block text-xs font-semibold text-slate-700 mb-1.5"
                     >
                       Task Type
                     </label>
@@ -209,7 +209,7 @@ export function AsyncStartModal({
                       onChange={(e) =>
                         setTaskType(e.target.value as TaskCategoryId)
                       }
-                      className="w-full rounded-xl border border-slate-800 bg-[#070812] px-3.5 py-2.5 text-sm text-slate-100 focus:border-cyan-400/70 focus:outline-none focus:ring-1 focus:ring-cyan-400/40"
+                      className="w-full rounded-xl border border-slate-200 bg-[#FAF8FF] px-3.5 py-2.5 text-sm text-slate-900 focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20"
                     >
                       {DELIVERABLE_TABS.map((tab) => (
                         <option key={tab.id} value={tab.id}>
@@ -222,7 +222,7 @@ export function AsyncStartModal({
                   <div>
                     <label
                       htmlFor="intake-plan"
-                      className="block text-xs font-medium text-slate-300 mb-1.5"
+                      className="block text-xs font-semibold text-slate-700 mb-1.5"
                     >
                       Sprint / Pass ({currency})
                     </label>
@@ -230,7 +230,7 @@ export function AsyncStartModal({
                       id="intake-plan"
                       value={plan}
                       onChange={(e) => setPlan(e.target.value as PlanId)}
-                      className="w-full rounded-xl border border-slate-800 bg-[#070812] px-3.5 py-2.5 text-sm text-slate-100 focus:border-cyan-400/70 focus:outline-none focus:ring-1 focus:ring-cyan-400/40"
+                      className="w-full rounded-xl border border-slate-200 bg-[#FAF8FF] px-3.5 py-2.5 text-sm text-slate-900 focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20"
                     >
                       {PRICING_PLANS.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -244,7 +244,7 @@ export function AsyncStartModal({
                 <div>
                   <label
                     htmlFor="intake-brief"
-                    className="block text-xs font-medium text-slate-300 mb-1.5"
+                    className="block text-xs font-semibold text-slate-700 mb-1.5"
                   >
                     Brief Description (links, Figma, Loom, or rough bullets)
                   </label>
@@ -254,23 +254,23 @@ export function AsyncStartModal({
                     value={brief}
                     onChange={(e) => setBrief(e.target.value)}
                     placeholder="e.g. Need a vibrant Next.js landing page for our SaaS waitlist with Razorpay checkout and mobile polish..."
-                    className="w-full rounded-xl border border-slate-800 bg-[#070812] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:border-cyan-400/70 focus:outline-none focus:ring-1 focus:ring-cyan-400/40 resize-none"
+                    className="w-full rounded-xl border border-slate-200 bg-[#FAF8FF] px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/20 resize-none"
                   />
                 </div>
 
                 {error && (
                   <p
                     role="alert"
-                    className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+                    className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
                   >
                     {error}
                   </p>
                 )}
 
                 {submittedUrl && (
-                  <div className="rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-3.5 space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-medium text-emerald-300">
-                      <CheckIcon className="w-4 h-4 shrink-0" />
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800">
+                      <CheckIcon className="w-4 h-4 shrink-0 text-emerald-600" />
                       <span>
                         Pre-filled WhatsApp chat opened! Reopen or copy your
                         brief below.
@@ -281,7 +281,7 @@ export function AsyncStartModal({
                         href={submittedUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-300 transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 transition-colors"
                       >
                         Open WhatsApp Chat
                         <ArrowRightIcon className="w-3.5 h-3.5" />
@@ -289,7 +289,7 @@ export function AsyncStartModal({
                       <button
                         type="button"
                         onClick={handleCopyBrief}
-                        className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors"
+                        className="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
                       >
                         {copied ? "Copied!" : "Copy Brief"}
                       </button>
@@ -298,16 +298,18 @@ export function AsyncStartModal({
                 )}
 
                 <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                  <button
+                  <motion.button
                     type="submit"
-                    className="relative overflow-hidden flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 via-emerald-400 to-teal-300 px-5 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_24px_rgba(6,182,212,0.3)] hover:brightness-110 transition-all"
+                    whileHover={{ y: -2, scale: 1.01 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="relative overflow-hidden flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-violet-600 to-pink-500 px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_30px_-8px_rgba(139,92,246,0.55)] hover:brightness-110 transition-all"
                   >
                     <span>Send Brief on WhatsApp</span>
                     <ArrowRightIcon className="w-4 h-4" />
-                  </button>
+                  </motion.button>
                   <a
                     href={mailtoHref}
-                    className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-[#070812] px-4 py-3 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white transition-colors"
+                    className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-[#FAF8FF] px-4 py-3 text-xs font-semibold text-slate-700 hover:border-violet-300 hover:text-violet-700 transition-colors"
                   >
                     Email Instead
                   </a>
