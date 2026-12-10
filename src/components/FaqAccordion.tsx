@@ -2,20 +2,24 @@
 
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FAQ_ITEMS } from "@/data/shipchat";
+import { Currency, getFaqItems } from "@/data/shipchat";
 import { ChevronDownIcon } from "./Icons";
 
-export function FaqAccordion() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+export function FaqAccordion({ currency }: { currency: Currency }) {
+  // Default key buyer objection FAQs open (requirements, >48h milestones, payments)
+  const [openIndices, setOpenIndices] = useState<number[]>([0, 1, 2]);
+  const items = getFaqItems(currency);
 
   const handleToggle = (index: number) => {
-    setOpenIndex((prev) => (prev === index ? null : index));
+    setOpenIndices((prev) =>
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
+    );
   };
 
   return (
     <div className="space-y-3">
-      {FAQ_ITEMS.map((item, idx) => {
-        const isOpen = openIndex === idx;
+      {items.map((item, idx) => {
+        const isOpen = openIndices.includes(idx);
         const panelId = `faq-panel-${idx}`;
         const buttonId = `faq-button-${idx}`;
 
@@ -28,8 +32,8 @@ export function FaqAccordion() {
             transition={{ duration: 0.35, delay: idx * 0.05 }}
             className={`rounded-2xl border backdrop-blur-xl transition-all duration-200 overflow-hidden ${
               isOpen
-                ? "border-violet-300/40 bg-[#1B143D]/80 shadow-[0_20px_48px_-14px_rgba(139,92,246,0.3)]"
-                : "border-white/10 bg-[#140F30]/60 hover:border-white/25"
+                ? "border-violet-300/45 bg-[#120F2B]/95 shadow-[0_20px_48px_-14px_rgba(139,92,246,0.3)]"
+                : "border-white/12 bg-[#0F0C24]/80 hover:border-white/25"
             }`}
           >
             <h3>
@@ -40,7 +44,7 @@ export function FaqAccordion() {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => handleToggle(idx)}
-                className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/60"
+                className="flex w-full items-center justify-between gap-4 px-5 sm:px-6 py-4 sm:py-5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/60"
               >
                 <span className="font-display text-base sm:text-lg font-semibold text-white">
                   {item.question}
@@ -71,7 +75,7 @@ export function FaqAccordion() {
                   transition={{ duration: 0.24, ease: "easeInOut" }}
                   className="overflow-hidden"
                 >
-                  <div className="px-6 pb-5 pt-0.5 text-sm sm:text-base leading-relaxed text-slate-300 border-t border-white/10">
+                  <div className="px-5 sm:px-6 pb-5 pt-0.5 text-sm sm:text-base leading-relaxed text-slate-200 border-t border-white/10">
                     <div className="pt-3.5">{item.answer}</div>
                   </div>
                 </motion.div>

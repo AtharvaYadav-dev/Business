@@ -10,19 +10,20 @@ import {
   useSpring,
 } from "framer-motion";
 import {
-  COMPARISON_ROWS,
+  buildWhatsAppBriefUrl,
   CONTACT_EMAIL,
   Currency,
   FILTER_PILLS,
+  getComparisonRows,
+  getStatsMetrics,
   HOW_IT_WORKS_STEPS,
   MetricItem,
   PlanId,
   PRICING_PLANS,
   SERVICE_SHOWCASE_CARDS,
   ServiceFilterId,
-  STATS_METRICS,
+  SHIPPED_PROOF_EXAMPLES,
   TaskCategoryId,
-  WHATSAPP_BASE_URL,
 } from "@/data/shipchat";
 import { AsyncStartModal } from "./AsyncStartModal";
 import { CurrencyToggle } from "./CurrencyToggle";
@@ -132,6 +133,19 @@ export function LandingPage() {
       ? SERVICE_SHOWCASE_CARDS
       : SERVICE_SHOWCASE_CARDS.filter((c) => c.filterKey === activeFilter);
 
+  const visibleProofExamples =
+    activeFilter === "all"
+      ? SHIPPED_PROOF_EXAMPLES
+      : SHIPPED_PROOF_EXAMPLES.filter((p) => p.filterKey === activeFilter);
+
+  const statsMetrics = getStatsMetrics(currency);
+  const comparisonRows = getComparisonRows(currency);
+  const directWhatsAppUrl = buildWhatsAppBriefUrl({
+    currency,
+    plan: "sprint",
+    taskLabel: "48h Web / UI / Automation Sprint",
+  });
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen max-w-full overflow-x-clip bg-[#0D0A1E] text-slate-50">
@@ -145,17 +159,17 @@ export function LandingPage() {
           className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-gradient-to-r from-cyan-400 via-violet-400 to-amber-300 shadow-[0_0_16px_rgba(167,139,250,0.75)]"
         />
 
-        {/* Cosmic Mesh & Star-Grid Background (Clipped to Viewport) */}
+        {/* Toned-down Cosmic Mesh & Star-Grid Background (opacity-45 so Hero text & cards pop) */}
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 overflow-hidden"
         >
-          <div className="absolute inset-0 bg-cosmic-mesh" />
-          <div className="absolute inset-0 bg-star-grid opacity-55" />
+          <div className="absolute inset-0 bg-cosmic-mesh opacity-45" />
+          <div className="absolute inset-0 bg-star-grid opacity-40" />
         </div>
 
         {/* 1. Responsive Sticky Navbar */}
-        <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0D0A1E]/75 backdrop-blur-xl">
+        <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0D0A1E]/85 backdrop-blur-xl">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8 h-16">
             <a
               href="#"
@@ -168,7 +182,7 @@ export function LandingPage() {
 
             <nav
               aria-label="Primary navigation"
-              className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300"
+              className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-200"
             >
               {NAV_LINKS.map((link) => (
                 <a
@@ -183,7 +197,7 @@ export function LandingPage() {
             </nav>
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-              {/* Show Currency Toggle inline on md+; inside mobile drawer below md */}
+              {/* Inline Currency Toggle on md+; inside mobile drawer below md */}
               <div className="hidden md:block">
                 <CurrencyToggle
                   currency={currency}
@@ -212,10 +226,13 @@ export function LandingPage() {
                 </span>
               </motion.button>
 
-              {/* Mobile & Tablet Menu Toggle (< lg) */}
               <button
                 type="button"
-                aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-label={
+                  mobileMenuOpen
+                    ? "Close navigation menu"
+                    : "Open navigation menu"
+                }
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-nav-drawer"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -239,16 +256,19 @@ export function LandingPage() {
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.22, ease: "easeInOut" }}
-                className="lg:hidden overflow-hidden border-t border-white/10 bg-[#120E29]/95 backdrop-blur-2xl"
+                className="lg:hidden overflow-hidden border-t border-white/10 bg-[#100C26]/95 backdrop-blur-2xl"
               >
                 <div className="mx-auto max-w-6xl px-4 sm:px-6 py-4 space-y-3">
-                  <nav aria-label="Mobile navigation" className="grid grid-cols-2 gap-2">
+                  <nav
+                    aria-label="Mobile navigation"
+                    className="grid grid-cols-2 gap-2"
+                  >
                     {NAV_LINKS.map((link) => (
                       <a
                         key={link.href}
                         href={link.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className="flex min-h-[44px] items-center rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white transition-colors"
+                        className="flex min-h-[44px] items-center rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-medium text-slate-100 hover:bg-white/10 hover:text-white transition-colors"
                       >
                         {link.label}
                       </a>
@@ -273,7 +293,7 @@ export function LandingPage() {
         </header>
 
         <main className="relative z-10">
-          {/* 2. Hero Section (Responsive Split Stage) */}
+          {/* 2. Hero Section */}
           <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-14 sm:pb-16">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               {/* Left Hero Copy */}
@@ -282,7 +302,7 @@ export function LandingPage() {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4 }}
-                  className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-amber-200 backdrop-blur-md mb-5"
+                  className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/20 bg-[#141030]/90 px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-amber-200 mb-5"
                 >
                   <SparklesIcon className="w-3.5 h-3.5 shrink-0 text-cyan-300" />
                   <span className="truncate">
@@ -300,7 +320,7 @@ export function LandingPage() {
                   <span className="bg-gradient-to-r from-amber-200 via-violet-300 to-cyan-300 bg-clip-text text-transparent">
                     48 Hours.
                   </span>{" "}
-                  <span className="block sm:inline text-white/95">
+                  <span className="block sm:inline text-white">
                     Zero Calls.
                   </span>
                 </motion.h1>
@@ -309,12 +329,12 @@ export function LandingPage() {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.16 }}
-                  className="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl"
+                  className="mt-5 text-base sm:text-lg text-slate-200 leading-relaxed max-w-xl"
                 >
-                  Built for busy founders across India and globally (US/UK/EU).
-                  Drop your brief via WhatsApp, Slack, or Linear—get
-                  production-ready landing pages, UI sprints, and AI automations
-                  at fixed upfront pricing.
+                  Direct async execution by Atharva for busy founders in India
+                  and globally (US/UK/EU). Drop your brief on WhatsApp, Slack,
+                  or Linear—get production-ready landing pages, UI sprints, and
+                  AI automations at fixed upfront pricing.
                 </motion.p>
 
                 <motion.div
@@ -346,7 +366,7 @@ export function LandingPage() {
                     whileHover={{ y: -3, scale: 1.02 }}
                     whileTap={{ scale: 0.97 }}
                     transition={SPRING_HOVER}
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3.5 text-sm sm:text-base font-semibold text-white backdrop-blur-md hover:bg-white/10 transition-colors"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm sm:text-base font-semibold text-white backdrop-blur-md hover:bg-white/15 transition-colors"
                   >
                     <span>See How It Works</span>
                     <ArrowRightIcon className="w-4 h-4 shrink-0 text-cyan-300" />
@@ -359,15 +379,33 @@ export function LandingPage() {
                   transition={{ duration: 0.45, delay: 0.32 }}
                   className="mt-4 flex flex-wrap items-center justify-between gap-3"
                 >
-                  <p className="font-mono text-xs text-slate-400">
+                  <p className="font-mono text-xs text-slate-300">
                     Sprints from{" "}
-                    <span className="text-amber-200 font-semibold">
-                      {PRICING_PLANS[0].price[currency]}
-                    </span>{" "}
+                    <AnimatePresence mode="wait">
+                      <motion.span
+                        key={`hero-p1-${currency}`}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.16 }}
+                        className="inline-block text-amber-200 font-semibold tabular-nums"
+                      >
+                        {PRICING_PLANS[0].price[currency]}
+                      </motion.span>
+                    </AnimatePresence>{" "}
                     one-time • Retainer{" "}
-                    <span className="text-cyan-300 font-semibold">
-                      {PRICING_PLANS[1].price[currency]}/mo
-                    </span>
+                    <AnimatePresence mode="wait">
+                      <motion.span
+                        key={`hero-p2-${currency}`}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.16 }}
+                        className="inline-block text-cyan-300 font-semibold tabular-nums"
+                      >
+                        {PRICING_PLANS[1].price[currency]}/mo
+                      </motion.span>
+                    </AnimatePresence>
                   </p>
                   <div className="md:hidden">
                     <CurrencyToggle
@@ -380,7 +418,7 @@ export function LandingPage() {
                 </motion.div>
               </div>
 
-              {/* Right 3D Cosmic Visual Stage */}
+              {/* Right High-Contrast 3D Cosmic Stage */}
               <motion.div
                 initial={{ opacity: 0, y: 22, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -396,7 +434,7 @@ export function LandingPage() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.36 }}
-              className="mt-8 sm:mt-10 glass-surface rounded-2xl md:rounded-full p-2.5 sm:px-3.5 sm:py-2.5 flex flex-wrap items-center justify-between gap-2"
+              className="mt-8 sm:mt-10 rounded-2xl md:rounded-full border border-white/15 bg-[#0B0D1E]/90 p-2.5 sm:px-3.5 sm:py-2.5 shadow-2xl backdrop-blur-xl flex flex-wrap items-center justify-between gap-2"
             >
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 {FILTER_PILLS.map((pill) => {
@@ -406,11 +444,12 @@ export function LandingPage() {
                       key={pill.id}
                       type="button"
                       data-cursor="magnetic"
+                      aria-pressed={isActive}
                       onClick={() => handleFilterClick(pill.id)}
                       className={`relative z-10 inline-flex min-h-[40px] items-center rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
                         isActive
                           ? "text-slate-950 font-semibold"
-                          : "text-slate-300 hover:text-white"
+                          : "text-slate-200 hover:text-white"
                       }`}
                     >
                       {isActive && (
@@ -431,15 +470,19 @@ export function LandingPage() {
               </div>
 
               <div className="hidden md:flex items-center gap-2 pr-1">
-                <span className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 font-mono text-[11px] font-medium text-emerald-200 whitespace-nowrap">
+                <a
+                  href="#how-it-works"
+                  data-cursor="magnetic"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/20 px-3.5 py-1 font-mono text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/30 transition-colors whitespace-nowrap"
+                >
                   <BoltIcon className="w-3 h-3 text-emerald-300" />
-                  48h Turnaround
-                </span>
+                  48h Turnaround →
+                </a>
               </div>
             </motion.div>
           </section>
 
-          {/* 3. What We Ship (Responsive 4-Card Glassmorphic Grid) */}
+          {/* 3. What We Ship (4-Card Services Grid + Concrete Proof Examples) */}
           <section
             id="what-we-ship"
             className="scroll-mt-24 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16"
@@ -464,13 +507,14 @@ export function LandingPage() {
                   type="button"
                   data-cursor="magnetic"
                   onClick={() => setActiveFilter("all")}
-                  className="self-start sm:self-auto inline-flex min-h-[40px] items-center rounded-full border border-white/15 bg-white/5 px-4 py-1.5 font-mono text-xs text-slate-200 hover:bg-white/10 transition-colors"
+                  className="self-start sm:self-auto inline-flex min-h-[40px] items-center rounded-full border border-white/20 bg-[#121631] px-4 py-1.5 font-mono text-xs font-medium text-white hover:bg-white/10 transition-colors"
                 >
-                  Show all 4 tracks ×
+                  Showing filtered track • Show all ×
                 </button>
               )}
             </motion.div>
 
+            {/* 4-Card Services Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
               {visibleCards.map((card, idx) => (
                 <motion.button
@@ -488,15 +532,15 @@ export function LandingPage() {
                     openModal({
                       plan: card.planId,
                       taskType: card.filterKey,
-                      brief: `Interested in ${card.title}: `,
+                      brief: `Target task (${card.title}): `,
                     })
                   }
-                  className="group glass-surface rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between transition-all hover:border-white/30 hover:shadow-[0_26px_64px_-14px_rgba(139,92,246,0.42)]"
+                  className="group rounded-3xl border border-white/15 bg-[#0B0D1E]/90 p-5 sm:p-6 text-left flex flex-col justify-between shadow-xl backdrop-blur-xl transition-all hover:border-white/30 hover:shadow-[0_26px_64px_-14px_rgba(139,92,246,0.42)]"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-5">
                       <Service3DBadgeIcon accent={card.accent} />
-                      <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
+                      <span className="rounded-full border border-emerald-400/45 bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
                         {card.turnaroundTag}
                       </span>
                     </div>
@@ -504,14 +548,14 @@ export function LandingPage() {
                     <h3 className="font-display text-lg font-bold text-white mb-2">
                       {card.title}
                     </h3>
-                    <p className="text-sm text-slate-300 leading-relaxed mb-4">
+                    <p className="text-sm text-slate-200 leading-relaxed mb-4">
                       {card.summary}
                     </p>
 
-                    <ul className="space-y-1.5 text-xs text-slate-400 mb-6">
+                    <ul className="space-y-1.5 text-xs text-slate-300 mb-6">
                       {card.deliverables.map((item) => (
                         <li key={item} className="flex items-start gap-2">
-                          <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-300" />
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -528,32 +572,106 @@ export function LandingPage() {
               ))}
             </div>
 
-            {/* Scope Guardrails Strip */}
-            <div className="mt-5 rounded-2xl border border-white/10 bg-[#15102E]/65 px-4 sm:px-5 py-3.5 backdrop-blur-md flex flex-col sm:flex-row sm:items-center gap-2.5 text-xs sm:text-sm text-slate-300">
-              <span className="self-start sm:self-auto shrink-0 rounded-full border border-amber-300/35 bg-amber-400/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-amber-200">
-                Scope Boundary
+            {/* Concrete Proof / Shipped Sprint Examples */}
+            <div className="mt-10">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <p className="font-mono text-xs uppercase tracking-wider text-amber-200">
+                  Recent 48h Sprint Proof Examples
+                </p>
+                <span className="font-mono text-[11px] text-slate-300">
+                  All walkthroughs delivered via pre-recorded async Loom
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {visibleProofExamples.map((example, idx) => (
+                  <motion.div
+                    key={example.id}
+                    layout
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: "some" }}
+                    transition={{ duration: 0.35, delay: idx * 0.05 }}
+                    className="rounded-2xl border border-white/15 bg-[#0B0D1E]/95 p-5 shadow-xl flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span className="font-mono text-[11px] text-cyan-300">
+                          {example.categoryLabel}
+                        </span>
+                        <span className="rounded-full border border-emerald-400/45 bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
+                          Shipped in {example.turnaround}
+                        </span>
+                      </div>
+
+                      <h3 className="font-display text-base font-bold text-white mb-2">
+                        {example.title}
+                      </h3>
+
+                      <p className="text-xs text-slate-300 leading-relaxed mb-2">
+                        <span className="text-white font-semibold">
+                          Problem:{" "}
+                        </span>
+                        {example.problemSolved}
+                      </p>
+                      <p className="text-xs text-slate-200 leading-relaxed">
+                        <span className="text-emerald-300 font-semibold">
+                          Output:{" "}
+                        </span>
+                        {example.outputShipped}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] text-slate-400">
+                        {example.previewNote}
+                      </span>
+                      <button
+                        type="button"
+                        data-cursor="magnetic"
+                        onClick={() =>
+                          openModal({
+                            plan: "sprint",
+                            taskType: example.filterKey,
+                            brief: `Similar to "${example.title}" — ${example.outputShipped}`,
+                          })
+                        }
+                        className="font-mono text-xs font-semibold text-amber-200 hover:text-amber-100 transition-colors"
+                      >
+                        Request similar →
+                      </button>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+
+            {/* Clear "What's Not Included" Guardrail Strip */}
+            <div className="mt-6 rounded-2xl border border-rose-400/25 bg-[#0B0D1E]/90 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-2.5 text-xs sm:text-sm text-slate-200">
+              <span className="self-start sm:self-auto shrink-0 rounded-full border border-rose-400/40 bg-rose-500/20 px-3 py-0.5 font-mono text-[11px] font-semibold text-rose-200">
+                What&apos;s Not Included
               </span>
               <span>
-                To guarantee 48h shipping, we exclude multi-month backend ERP
-                builds, native mobile App Store deployments, and live phone/video
-                support.
+                Multi-month custom backend ERP systems, native iOS/Android App
+                Store publishing, and live phone or video calls are excluded to
+                protect our 48-hour delivery speed.
               </span>
             </div>
           </section>
 
-          {/* 4. Stats & Async Proof Strip (2x2 on Mobile, 4x1 on sm+) */}
+          {/* 4. Stats & Async Proof Strip */}
           <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.45 }}
-              className="glass-surface rounded-3xl px-5 sm:px-6 py-7 sm:py-8 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center"
+              className="rounded-3xl border border-white/15 bg-[#0B0D1E]/90 px-5 sm:px-6 py-7 sm:py-8 shadow-2xl grid grid-cols-2 sm:grid-cols-4 gap-6 text-center"
             >
-              {STATS_METRICS.map((metric) => (
+              {statsMetrics.map((metric) => (
                 <div key={metric.label} className="space-y-1">
                   <MetricDisplay metric={metric} />
-                  <p className="font-mono text-[11px] sm:text-xs uppercase tracking-wider text-slate-300">
+                  <p className="font-mono text-[11px] sm:text-xs uppercase tracking-wider text-slate-200">
                     {metric.label}
                   </p>
                 </div>
@@ -574,7 +692,7 @@ export function LandingPage() {
               className="max-w-2xl mb-10"
             >
               <p className="font-mono text-xs uppercase tracking-wider text-amber-200 mb-2">
-                Async Workflow
+                Async Workflow • Direct by Atharva
               </p>
               <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-white">
                 How it works—zero meetings required
@@ -591,7 +709,7 @@ export function LandingPage() {
                   viewport={{ once: true, amount: "some" }}
                   transition={{ duration: 0.4, delay: idx * 0.08 }}
                   whileHover={{ y: -5, scale: 1.015 }}
-                  className="glass-surface rounded-3xl p-5 sm:p-6 flex flex-col justify-between"
+                  className="rounded-3xl border border-white/15 bg-[#0B0D1E]/90 p-5 sm:p-6 shadow-xl flex flex-col justify-between"
                 >
                   <div>
                     <span
@@ -602,7 +720,7 @@ export function LandingPage() {
                     <h3 className="font-display text-lg font-bold text-white mb-2">
                       {item.title}
                     </h3>
-                    <p className="text-sm text-slate-300 leading-relaxed">
+                    <p className="text-sm text-slate-200 leading-relaxed">
                       {item.description}
                     </p>
                   </div>
@@ -617,18 +735,18 @@ export function LandingPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: "some" }}
                 transition={{ duration: 0.45 }}
-                className="rounded-3xl border border-rose-400/20 bg-[#140F2C]/65 p-5 sm:p-7 backdrop-blur-xl"
+                className="rounded-3xl border border-rose-400/25 bg-[#0B0D1E]/90 p-5 sm:p-7 shadow-xl"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-white/10">
-                  <h3 className="font-display text-lg font-bold text-slate-200">
+                  <h3 className="font-display text-lg font-bold text-white">
                     Traditional Agencies
                   </h3>
-                  <span className="rounded-full border border-rose-400/30 bg-rose-500/15 px-2.5 py-0.5 font-mono text-[11px] text-rose-200">
+                  <span className="rounded-full border border-rose-400/35 bg-rose-500/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-rose-200">
                     Slow &amp; Call-Heavy
                   </span>
                 </div>
                 <ul className="space-y-4">
-                  {COMPARISON_ROWS.map((row) => (
+                  {comparisonRows.map((row) => (
                     <li key={row.dimension} className="flex items-start gap-3">
                       <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-500/20 text-rose-300">
                         <XIcon className="w-3.5 h-3.5" />
@@ -637,7 +755,7 @@ export function LandingPage() {
                         <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
                           {row.dimension}
                         </p>
-                        <p className="text-sm text-slate-300 mt-0.5">
+                        <p className="text-sm text-slate-200 mt-0.5">
                           {row.oldWay}
                         </p>
                       </div>
@@ -651,21 +769,21 @@ export function LandingPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: "some" }}
                 transition={{ duration: 0.45, delay: 0.08 }}
-                className="rounded-3xl p-[1.5px] bg-gradient-to-br from-amber-200/50 via-violet-400/55 to-cyan-400/55 shadow-[0_24px_60px_-14px_rgba(139,92,246,0.35)]"
+                className="rounded-3xl p-[1.5px] bg-gradient-to-br from-amber-200/55 via-violet-400/60 to-cyan-400/60 shadow-[0_24px_60px_-14px_rgba(139,92,246,0.35)]"
               >
-                <div className="h-full rounded-[22px] bg-[#161135]/95 p-5 sm:p-7 backdrop-blur-xl">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-white/10">
+                <div className="h-full rounded-[22px] bg-[#0B0D1E]/95 p-5 sm:p-7">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-white/15">
                     <h3 className="font-display text-lg font-bold text-white">
                       ShipChat Studio
                     </h3>
-                    <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
+                    <span className="rounded-full border border-emerald-400/45 bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
                       48h Async Cadence
                     </span>
                   </div>
                   <ul className="space-y-4">
-                    {COMPARISON_ROWS.map((row) => (
+                    {comparisonRows.map((row) => (
                       <li key={row.dimension} className="flex items-start gap-3">
-                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
+                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/25 text-emerald-300">
                           <CheckIcon className="w-3.5 h-3.5" />
                         </span>
                         <div>
@@ -684,7 +802,7 @@ export function LandingPage() {
             </div>
           </section>
 
-          {/* 6. Pricing Cards (₹ INR / $ USD Toggle) */}
+          {/* 6. Pricing Cards (Global Currency Synced) */}
           <section
             id="pricing"
             className="scroll-mt-24 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-20"
@@ -698,10 +816,12 @@ export function LandingPage() {
             >
               <div className="max-w-xl">
                 <p className="font-mono text-xs uppercase tracking-wider text-cyan-300 mb-2">
-                  Transparent Dual-Currency Pricing
+                  Transparent {currency} Pricing
                 </p>
                 <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-white">
-                  Fixed pricing in ₹ INR &amp; $ USD
+                  {currency === "INR"
+                    ? "Fixed upfront pricing in INR (₹)"
+                    : "Fixed upfront pricing in USD ($)"}
                 </h2>
               </div>
 
@@ -734,12 +854,12 @@ export function LandingPage() {
                     className={
                       isHighlighted
                         ? "relative rounded-3xl p-[2px] bg-gradient-to-br from-amber-200 via-violet-400 to-cyan-300 shadow-[0_28px_75px_-16px_rgba(167,139,250,0.52)]"
-                        : "glass-surface rounded-3xl transition-all hover:border-white/30"
+                        : "rounded-3xl border border-white/15 bg-[#0B0D1E]/95 shadow-2xl transition-all hover:border-white/30"
                     }
                   >
                     <div
                       className={`h-full rounded-[22px] p-5 sm:p-8 flex flex-col justify-between ${
-                        isHighlighted ? "bg-[#161135]/95 backdrop-blur-2xl" : ""
+                        isHighlighted ? "bg-[#0B0D1E]/95" : ""
                       }`}
                     >
                       <div>
@@ -782,7 +902,7 @@ export function LandingPage() {
                           </span>
                         </div>
 
-                        <p className="text-sm text-slate-300 leading-relaxed pb-6 mb-6 border-b border-white/10">
+                        <p className="text-sm text-slate-200 leading-relaxed pb-6 mb-6 border-b border-white/15">
                           <span className="text-white font-semibold">
                             Best for:{" "}
                           </span>
@@ -798,8 +918,8 @@ export function LandingPage() {
                               <span
                                 className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
                                   isHighlighted
-                                    ? "bg-emerald-400/20 text-emerald-300"
-                                    : "bg-cyan-400/20 text-cyan-300"
+                                    ? "bg-emerald-400/25 text-emerald-300"
+                                    : "bg-cyan-400/25 text-cyan-300"
                                 }`}
                               >
                                 <CheckIcon className="w-3.5 h-3.5" />
@@ -848,18 +968,18 @@ export function LandingPage() {
               transition={{ duration: 0.5 }}
               className="relative overflow-hidden rounded-[26px] sm:rounded-[30px] p-[1.5px] bg-gradient-to-r from-violet-400/60 via-amber-200/50 to-cyan-400/60 shadow-[0_28px_80px_-16px_rgba(139,92,246,0.45)]"
             >
-              <div className="relative overflow-hidden rounded-[25px] sm:rounded-[29px] bg-gradient-to-br from-[#23194F] via-[#17113A] to-[#0E0B22] px-5 py-10 sm:px-14 sm:py-16 text-center">
+              <div className="relative overflow-hidden rounded-[25px] sm:rounded-[29px] bg-[#0B0D1E]/95 px-5 py-10 sm:px-14 sm:py-16 text-center">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-24 left-1/4 h-56 w-56 sm:h-72 sm:w-72 rounded-full bg-violet-500/25 blur-[90px]"
+                  className="pointer-events-none absolute -top-24 left-1/4 h-56 w-56 sm:h-72 sm:w-72 rounded-full bg-violet-500/20 opacity-45 blur-[90px]"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-24 right-1/4 h-56 w-56 sm:h-72 sm:w-72 rounded-full bg-amber-300/20 blur-[90px]"
+                  className="pointer-events-none absolute -bottom-24 right-1/4 h-56 w-56 sm:h-72 sm:w-72 rounded-full bg-amber-300/15 opacity-45 blur-[90px]"
                 />
 
                 <div className="relative mx-auto max-w-2xl">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3.5 py-1 font-mono text-xs text-emerald-200 mb-5">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/45 bg-emerald-500/20 px-3.5 py-1 font-mono text-xs font-semibold text-emerald-200 mb-5">
                     <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
                     2 async slots open this week
                   </span>
@@ -885,9 +1005,9 @@ export function LandingPage() {
                       <span>Get in Touch via Chat →</span>
                     </motion.button>
 
-                    {/* Direct WhatsApp link uses WHATSAPP_BASE_URL from src/data/shipchat.ts (format: 91XXXXXXXXXX) */}
+                    {/* Opens pre-filled WhatsApp brief template for 919326392373 */}
                     <motion.a
-                      href={WHATSAPP_BASE_URL}
+                      href={directWhatsAppUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       data-cursor="magnetic"
@@ -905,7 +1025,7 @@ export function LandingPage() {
             </motion.div>
           </section>
 
-          {/* FAQ Accordion */}
+          {/* 8. FAQ Accordion */}
           <section
             id="faq"
             className="scroll-mt-24 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12 sm:py-20"
@@ -925,29 +1045,29 @@ export function LandingPage() {
               </h2>
             </motion.div>
 
-            <FaqAccordion />
+            <FaqAccordion currency={currency} />
           </section>
         </main>
 
         {/* Responsive 4-Column Footer */}
-        <footer className="relative z-10 border-t border-white/10 bg-[#0A0718]/85 backdrop-blur-xl">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs sm:text-sm text-slate-400">
+        <footer className="relative z-10 border-t border-white/10 bg-[#0A0718]/90 backdrop-blur-xl">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs sm:text-sm text-slate-300">
             <div className="space-y-2.5">
               <span className="inline-flex items-center gap-2 font-display text-base font-bold text-white">
                 <ShipChatLogo className="w-6 h-6" />
                 ShipChat
               </span>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                100% asynchronous, zero-meeting productized engineering &amp;
-                automation studio.
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Direct async execution by Atharva — 100% zero-meeting
+                engineering &amp; automation studio.
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-400">
                 © {new Date().getFullYear()} ShipChat Studio.
               </p>
             </div>
 
             <div className="space-y-2">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-300">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
                 Navigate
               </p>
               <ul className="space-y-1">
@@ -956,7 +1076,7 @@ export function LandingPage() {
                     <a
                       href={link.href}
                       data-cursor="magnetic"
-                      className="inline-flex min-h-[36px] items-center text-slate-300 hover:text-white transition-colors"
+                      className="inline-flex min-h-[36px] items-center text-slate-200 hover:text-white transition-colors"
                     >
                       {link.label}
                     </a>
@@ -966,29 +1086,29 @@ export function LandingPage() {
             </div>
 
             <div className="space-y-2">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-300">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
                 Global Hours
               </p>
-              <p className="font-mono text-xs text-slate-300 leading-relaxed">
+              <p className="font-mono text-xs text-slate-200 leading-relaxed">
                 Operating globally from IST — async across US, EU &amp; India
                 timezones.
               </p>
             </div>
 
             <div className="space-y-2">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-300">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
                 Direct Async Contact
               </p>
-              {/* Contact placeholders configured in src/data/shipchat.ts (format: 91XXXXXXXXXX & email) */}
+              {/* Configured in src/data/shipchat.ts (format: 91XXXXXXXXXX & email) */}
               <div className="flex flex-col items-start gap-1 font-semibold">
                 <a
-                  href={WHATSAPP_BASE_URL}
+                  href={directWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="magnetic"
                   className="inline-flex min-h-[38px] items-center text-cyan-300 hover:text-cyan-200 transition-colors"
                 >
-                  WhatsApp Chat →
+                  WhatsApp Brief Template →
                 </a>
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}

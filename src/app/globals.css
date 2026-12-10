@@ -5,6 +5,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
     background-color: #0d0a1e;
     color: #f8fafc;
     max-width: 100%;

@@ -3,12 +3,12 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  buildWhatsAppBriefUrl,
   CONTACT_EMAIL,
   Currency,
   PlanId,
   PRICING_PLANS,
   TaskCategoryId,
-  WHATSAPP_BASE_URL,
 } from "@/data/shipchat";
 import { ArrowRightIcon, CheckIcon, CloseIcon } from "./Icons";
 
@@ -72,13 +72,14 @@ export function AsyncStartModal({
   const buildFormattedBrief = () => {
     const planText = `${selectedPlanObj.name} (${selectedPlanObj.price[currency]} ${selectedPlanObj.cadence[currency]})`;
     return [
-      "Hi ShipChat! Dropping an async brief (zero calls needed):",
+      "Hi Atharva (ShipChat)! Dropping an async brief (zero calls needed):",
       "",
-      `• Name: ${name.trim()}`,
-      `• Contact: ${contact.trim()}`,
-      `• Plan: ${planText}`,
-      `• Service: ${selectedCategoryObj.label}`,
-      `• Brief: ${brief.trim()}`,
+      `• Plan & Currency: ${planText} [${currency}]`,
+      `• Target Task / Goal: ${selectedCategoryObj.label}`,
+      `• Link / Loom / Brief Notes: ${brief.trim() || "[Paste Figma, Notion, doc, or pre-recorded Loom link]"}`,
+      "• Target Timeline: 48h sprint",
+      ...(name.trim() ? [`• Name: ${name.trim()}`] : []),
+      ...(contact.trim() ? [`• Reply Contact: ${contact.trim()}`] : []),
     ].join("\n");
   };
 
@@ -90,12 +91,26 @@ export function AsyncStartModal({
     }
 
     setError(null);
-    const message = buildFormattedBrief();
-    // Uses WHATSAPP_BASE_URL from src/data/shipchat.ts (placeholder format: 91XXXXXXXXXX)
-    const waUrl = `${WHATSAPP_BASE_URL}?text=${encodeURIComponent(message)}`;
+    const waUrl = buildWhatsAppBriefUrl({
+      currency,
+      plan,
+      taskLabel: selectedCategoryObj.label,
+      brief,
+      name,
+      contact,
+    });
     setSubmittedUrl(waUrl);
     window.open(waUrl, "_blank", "noopener,noreferrer");
   };
+
+  const quickWhatsAppUrl = buildWhatsAppBriefUrl({
+    currency,
+    plan,
+    taskLabel: selectedCategoryObj.label,
+    brief,
+    name,
+    contact,
+  });
 
   const handleCopyBrief = async () => {
     try {
@@ -108,7 +123,7 @@ export function AsyncStartModal({
   };
 
   const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-    `[ShipChat Brief] ${selectedCategoryObj.label} — ${name.trim() || "New Project"}`
+    `[ShipChat Brief] ${selectedCategoryObj.label} (${currency}) — ${name.trim() || "New 48h Sprint"}`
   )}&body=${encodeURIComponent(buildFormattedBrief())}`;
 
   return (
@@ -135,12 +150,12 @@ export function AsyncStartModal({
             className="relative w-[95vw] sm:w-full max-w-lg rounded-3xl p-[1.5px] bg-gradient-to-br from-amber-200/60 via-violet-400/60 to-cyan-400/60 shadow-[0_32px_90px_-14px_rgba(139,92,246,0.55)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative rounded-[22px] bg-[#140F30]/95 p-5 sm:p-7 backdrop-blur-2xl max-h-[90vh] overflow-y-auto">
+            <div className="relative rounded-[22px] bg-[#0B0D1E] p-5 sm:p-7 max-h-[90vh] overflow-y-auto">
               <div className="flex items-start justify-between gap-4 mb-5">
                 <div>
-                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-0.5 font-mono text-[11px] font-medium text-emerald-200 mb-2">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/45 bg-emerald-500/20 px-3 py-0.5 font-mono text-[11px] font-semibold text-emerald-200 mb-2">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Zero Calls • 48h Turnaround
+                    Direct with Atharva • 0 Calls • 48h SLA
                   </div>
                   <h2
                     id="async-modal-title"
@@ -149,8 +164,8 @@ export function AsyncStartModal({
                     Drop Your Brief in Chat
                   </h2>
                   <p className="text-sm text-slate-300 mt-1">
-                    Takes 60 seconds. Opens a pre-filled WhatsApp brief—no Zoom
-                    calls ever.
+                    Opens a pre-filled WhatsApp brief ({currency})—no Zoom calls
+                    ever.
                   </p>
                 </div>
                 <button
@@ -179,7 +194,7 @@ export function AsyncStartModal({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Aarav / Alex"
-                      className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                      className="w-full rounded-xl border border-white/15 bg-[#121631] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-400 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
                     />
                   </div>
 
@@ -196,7 +211,7 @@ export function AsyncStartModal({
                       value={contact}
                       onChange={(e) => setContact(e.target.value)}
                       placeholder="+91 98... or you@company.com"
-                      className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                      className="w-full rounded-xl border border-white/15 bg-[#121631] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-400 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
                     />
                   </div>
                 </div>
@@ -215,7 +230,7 @@ export function AsyncStartModal({
                       onChange={(e) =>
                         setTaskType(e.target.value as TaskCategoryId)
                       }
-                      className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-base sm:text-sm text-white focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                      className="w-full rounded-xl border border-white/15 bg-[#121631] px-3.5 py-2.5 text-base sm:text-sm text-white focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
                     >
                       {TASK_OPTIONS.map((opt) => (
                         <option key={opt.id} value={opt.id}>
@@ -236,7 +251,7 @@ export function AsyncStartModal({
                       id="intake-plan"
                       value={plan}
                       onChange={(e) => setPlan(e.target.value as PlanId)}
-                      className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-base sm:text-sm text-white focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                      className="w-full rounded-xl border border-white/15 bg-[#121631] px-3.5 py-2.5 text-base sm:text-sm text-white focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
                     >
                       {PRICING_PLANS.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -252,15 +267,15 @@ export function AsyncStartModal({
                     htmlFor="intake-brief"
                     className="block text-xs font-semibold text-slate-200 mb-1.5"
                   >
-                    Brief Description (links, Figma, Loom, or rough bullets)
+                    Brief, Figma, or Pre-recorded Loom Link
                   </label>
                   <textarea
                     id="intake-brief"
                     rows={4}
                     value={brief}
                     onChange={(e) => setBrief(e.target.value)}
-                    placeholder="e.g. Need a Next.js landing page for our SaaS waitlist with Razorpay checkout and mobile polish..."
-                    className="w-full rounded-xl border border-white/15 bg-[#0D0A1E]/85 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 resize-none"
+                    placeholder="e.g. Need a Next.js landing page for our SaaS waitlist + pre-recorded Loom link: https://..."
+                    className="w-full rounded-xl border border-white/15 bg-[#121631] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-400 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 resize-none"
                   />
                 </div>
 
@@ -274,7 +289,7 @@ export function AsyncStartModal({
                 )}
 
                 {submittedUrl && (
-                  <div className="rounded-2xl border border-emerald-400/35 bg-emerald-500/15 p-3.5 space-y-2">
+                  <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/15 p-3.5 space-y-2">
                     <div className="flex items-center gap-2 text-xs font-medium text-emerald-200">
                       <CheckIcon className="w-4 h-4 shrink-0 text-emerald-300" />
                       <span>
@@ -309,7 +324,7 @@ export function AsyncStartModal({
                   <button
                     type="submit"
                     data-cursor="magnetic"
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-200 via-violet-200 to-cyan-200 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_12px_30px_-6px_rgba(167,139,250,0.55)] hover:brightness-105 transition-all"
+                    className="flex-1 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-200 via-violet-200 to-cyan-200 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_12px_30px_-6px_rgba(167,139,250,0.55)] hover:brightness-105 transition-all"
                   >
                     <span>Send Brief on WhatsApp</span>
                     <ArrowRightIcon className="w-4 h-4" />
@@ -317,9 +332,21 @@ export function AsyncStartModal({
                   <a
                     href={mailtoHref}
                     data-cursor="magnetic"
-                    className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-4 py-3 text-xs font-semibold text-slate-200 hover:bg-white/10 transition-colors"
+                    className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-white/20 bg-white/5 px-4 py-3 text-xs font-semibold text-slate-200 hover:bg-white/10 transition-colors"
                   >
                     Email Instead
+                  </a>
+                </div>
+
+                <div className="pt-1 text-center">
+                  <a
+                    href={quickWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="magnetic"
+                    className="font-mono text-[11px] text-cyan-300 hover:text-cyan-200 underline underline-offset-4"
+                  >
+                    In a rush? Skip form &amp; open pre-filled WhatsApp template →
                   </a>
                 </div>
               </form>
